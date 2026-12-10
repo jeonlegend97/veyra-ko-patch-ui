@@ -15,13 +15,13 @@ Item {
     property real bottomInset: 0
     property var layoutData: null // authoritative C++ projection, when supplied
     property rect topObstacle: Qt.rect(0, 0, 0, 0)
-    // Handoff §12 (GTA6 subtitle look): Spoqa Han Sans Neo Medium bundled in fonts/
-    // (OFL), never the user's system copy. Falls back to the previous face on failure.
-    FontLoader { id: spoqaMedium; source: "fonts/SpoqaHanSansNeo-Medium.ttf" }
-    FontLoader { id: spoqaRegular; source: "fonts/SpoqaHanSansNeo-Regular.ttf" }
-    property string uiFont: spoqaMedium.status === FontLoader.Ready ? spoqaMedium.name : "Malgun Gothic"
-    readonly property string uiFontRegular: spoqaRegular.status === FontLoader.Ready ? spoqaRegular.name : uiFont
-    readonly property int mediumWeight: spoqaMedium.status === FontLoader.Ready ? Font.Medium : Font.Bold
+    // v1.1 (GTA VI subtitle look): SUIT Medium bundled in fonts/ (OFL), never the
+    // user's system copy. Falls back to the previous face on failure.
+    FontLoader { id: suitMedium; source: "fonts/SUIT-Medium.ttf" }
+    FontLoader { id: suitRegular; source: "fonts/SUIT-Regular.ttf" }
+    property string uiFont: suitMedium.status === FontLoader.Ready ? suitMedium.name : "Malgun Gothic"
+    readonly property string uiFontRegular: suitRegular.status === FontLoader.Ready ? suitRegular.name : uiFont
+    readonly property int mediumWeight: suitMedium.status === FontLoader.Ready ? Font.Medium : Font.Bold
     // Width 93% (applied as a horizontal scale; line width is divided by it so
     // wrapping still fits the band), tracking +2%, body #F5F5F5, black outline.
     readonly property real stretch: 0.93
