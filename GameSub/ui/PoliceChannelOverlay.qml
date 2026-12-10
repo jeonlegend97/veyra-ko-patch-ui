@@ -13508,9 +13508,9 @@ Item {
                                             // Faint centre line between the two suspect columns.
                                             objectName: "policePeopleColumnDivider"
                                             visible: peopleGrid.columns > 1
-                                            // Half the people height, vertically centred.
-                                            x: Math.round(peopleGrid.targetColWidth + 11.5); y: Math.round(peopleGrid.height/4)
-                                            width: 1; height: Math.round(peopleGrid.height/2)
+                                            // 65% of the people height, vertically centred.
+                                            x: Math.round(peopleGrid.targetColWidth + 11.5); y: Math.round(peopleGrid.height*0.175)
+                                            width: 1; height: Math.round(peopleGrid.height*0.65)
                                             color: root.cDivider
                                         }
                                         Repeater {
