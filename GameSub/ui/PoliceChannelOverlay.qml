@@ -12849,9 +12849,9 @@ Item {
         }
     }
     Component.onCompleted: { console.info("[SongGrylls Korean HUD review] loaded"); presentationReady = true; refreshStatusPresentation(); synchronizeSupport(); syncDeploymentModel(); syncPeopleModel() }
-    // Label (D): stroke 1 + left 4 + icon 16 + gap 4 + text + right 6 + stroke 1.
+    // Label (D): left 4 + icon 16 + gap 4 + text + right 6 (+1 rounding slack), stroke drawn inside.
     readonly property real deploymentChipNaturalWidth: Math.ceil(Math.max(0,
-        ...deploymentItems.map(item => Math.ceil(depMetrics.advanceWidth(stageLabel(item)))))+35)
+        ...deploymentItems.map(item => Math.ceil(depMetrics.advanceWidth(stageLabel(item)))))+31)
     readonly property bool showDeploymentChip: deploymentItems.length > 0
     readonly property bool supportArrived: deploymentItems.some(item => item.stage === "on_scene")
     // A general identity report may refer to someone else. Keep its own age in
@@ -13751,7 +13751,7 @@ Item {
                                                     transform: Translate { y: deploymentMotion.lift }
                                                     anchors.centerIn: parent
                                                     anchors.alignWhenCentered: false
-                                                    width: Math.max(0,Math.min(depChip.retiring ? depChip.width-12 : supportUnits.unitWidth-12,
+                                                    width: Math.max(0,Math.min(depChip.retiring ? depChip.width-10 : supportUnits.unitWidth-10,
                                                         Math.ceil(depLabel.implicitWidth)+21))
                                                     spacing: 4
                                                     ClueIcon {
