@@ -43,7 +43,8 @@ GameSub/ui/
 
 ## 비교 페이지
 
-- `docs/index.html` — BEFORE v1.0 ↔ AFTER v1.1 v2 HUD 비교 (단일 HTML, 서체·아이콘 내장)
+- https://jeonlegend97.github.io/veyra-ko-patch-ui/ — BEFORE v1.0 ↔ AFTER v1.1 v2 HUD 비교
+  (원본: `docs/index.html`, 단일 HTML, 서체·아이콘 내장. GitHub Pages: main /docs)
 
 ## 디자인
 
