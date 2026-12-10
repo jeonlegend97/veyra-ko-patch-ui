@@ -65,21 +65,20 @@ body{background:var(--bg);color:var(--ink);font:15px/1.65 "SUIT","Malgun Gothic"
 .topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px}
 .brand{font:800 15px/1 "SUIT",sans-serif;letter-spacing:.02em;white-space:nowrap}.brand em{font-style:normal;font-weight:500;color:var(--mute);margin-left:8px}
 .links{display:flex;gap:4px;overflow-x:auto}.links a{flex:none;color:var(--mute);text-decoration:none;font-size:13px;padding:8px 12px;border-radius:999px}.links a:hover{color:#fff;background:var(--s2)}
-.hero{position:relative;width:100%;aspect-ratio:16/9;display:flex;align-items:flex-end;background:#000}
+.hero{position:relative;width:100%;min-height:70vh;display:flex;align-items:flex-end;background:#000}
 .hero-slides{position:absolute;inset:0;overflow:hidden}
-.hero-bg{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transform:scale(1.08);transform-origin:60% 45%;animation:heroKB 49s linear infinite;will-change:opacity,transform}
+.hero-bg{position:absolute;inset:0;background:50% 30%/cover no-repeat;opacity:0;transform:scale(1.08);transform-origin:60% 45%;animation:heroKB 49s linear infinite;will-change:opacity,transform}
 @keyframes heroKB{0%{opacity:0;transform:scale(1.08)}3.1%{opacity:1}14.3%{opacity:1}17.4%{opacity:0;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
-@media(max-width:900px){.hero{aspect-ratio:auto;max-height:none;min-height:min(86vh,720px)}}
 @media(prefers-reduced-motion:reduce){.hero-bg{animation:none;transform:none}.hero-bg:first-child{opacity:1}}
 .hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.10) 0%,rgba(0,0,0,.18) 45%,#000 100%),linear-gradient(90deg,rgba(0,0,0,.55),transparent 60%)}
-.hero-in{position:relative;padding-bottom:64px;padding-top:120px;width:100%}
+.hero-in{position:relative;padding-bottom:40px;padding-top:72px;width:100%}
 .kicker{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.02em;background:var(--acc);-webkit-background-clip:text;background-clip:text;color:transparent;margin:0 0 14px}
-.hero h1{font:800 clamp(44px,7vw,96px)/.98 "SUIT",sans-serif;letter-spacing:-.03em;margin:0 0 20px;text-wrap:balance}
+.hero h1{font:800 clamp(40px,min(6vw,9vh),84px)/.98 "SUIT",sans-serif;letter-spacing:-.03em;margin:0 0 16px;text-wrap:balance}
 .hero h1 span{color:var(--mute);font-weight:500}
-.lead{max-width:620px;font-size:17px;color:#d6d6da;margin:0 0 40px}
+.lead{max-width:620px;font-size:16px;color:#d6d6da;margin:0 0 28px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0;max-width:900px}
-.stats div{background:rgba(20,20,22,.62);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:12px;padding:16px 18px}
-.stats dt{font-size:12px;color:var(--mute)}.stats dd{margin:2px 0 0;font:800 30px/1.1 "SUIT",sans-serif;letter-spacing:-.02em}.stats dd span{font-size:18px;color:var(--mute);font-weight:600}.stats small{display:block;font-size:11px;color:var(--faint);margin-top:4px}
+.stats div{background:rgba(20,20,22,.62);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:12px;padding:12px 16px}
+.stats dt{font-size:12px;color:var(--mute)}.stats dd{margin:2px 0 0;font:800 26px/1.1 "SUIT",sans-serif;letter-spacing:-.02em}.stats dd span{font-size:18px;color:var(--mute);font-weight:600}.stats small{display:block;font-size:11px;color:var(--faint);margin-top:4px}
 main{max-width:none;margin:0;padding:0}
 .sec{padding:clamp(64px,8vw,112px) 0}.sec+.sec{padding-top:0}
 .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:28px;flex-wrap:wrap}
@@ -141,7 +140,7 @@ details.legacy summary{cursor:pointer;color:#ddd;font-size:14px}
 footer{color:var(--faint);font-size:12px;padding:40px 0 60px}
 #sourceMeta{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:900px){.pair,.groups,.notes{grid-template-columns:minmax(0,1fr)}.sys>*{grid-column:span 12}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.links{display:none}.viewport{height:420px}.hero-in{padding-bottom:40px}.cmp td:first-child{width:auto}}
+@media(max-width:600px){.links{display:none}.viewport{height:420px}.hero-in{padding-bottom:28px;padding-top:64px}.stats small{display:none}.stats div{padding:10px 14px}.cmp td:first-child{width:auto}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
 .modebar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
