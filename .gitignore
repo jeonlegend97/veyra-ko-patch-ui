@@ -1,4 +1,0 @@
-# 자막 DB(*.sqlite)는 저장소에 넣지 않습니다.
-# police DB가 약 400MB로 GitHub 파일 한도(100MB)를 넘고, v1.0과 v1.1의 DB는 동일합니다.
-# 배포 zip의 GameSub/{police,npc,radio}/*.sqlite를 같은 위치에 두고 사용하세요.
-*.sqlite
