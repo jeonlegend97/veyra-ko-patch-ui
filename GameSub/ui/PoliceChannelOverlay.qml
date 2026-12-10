@@ -409,6 +409,7 @@ Item {
             // People are one column: name line, then the identity line (slides) or one row per garment.
             if (appearanceColumns.length)
                 values.push(Math.max(...appearanceColumns.map(person => Math.max(clothingMetrics.advanceWidth(personTitle(person)),
+                    clueIconSize+clueGap+clothingMetrics.advanceWidth(appearanceText(person)),
                     ...person.rows.map(row => clueIconSize+clueGap+clothingMetrics.advanceWidth(koFactLabel(row.description, "clothing")))))))
         }
         if (deploymentItems.length) {
@@ -1284,9 +1285,7 @@ Item {
     // Person title: the reported appearance when known ("백인 남성 · 30대"),
     // otherwise the original label ("용의자", "용의자 A", confirmed name).
     function personTitle(p) {
-        if (!p) return ""
-        const label = appearanceSubjectLabel(p), known = appearanceText(p)
-        return known ? (label === "용의자" ? known : label + " · " + known) : label
+        return p ? appearanceSubjectLabel(p) : ""
     }
     // The suspect row always keeps its heading ("용의자" / count) so the card keeps the
     // measured detail sections of tests/qml; the known appearance becomes the person title.
@@ -1294,12 +1293,13 @@ Item {
     function personTitleShown(p, slot) {
         return !(headingFromPerson && slot === 0) && personTitle(p) !== "용의자"
     }
-    // Height of one person block: title line (when shown) + one row per reported garment.
+    // Height of one person block: name (unless generic) + appearance line (icon) + one row per garment.
     function personBlockHeight(p, slot) {
         if (!p) return 0
-        const title = personTitleShown(p, slot) ? Math.max(clueIconSize, Math.ceil(clothingMetrics.height)) : 0
-        const rows = p.rows.length ? p.rows.length*(clothingBandHeight("")+2)-2 : 0
-        return title + (title && rows ? 2 : 0) + rows
+        const line = Math.max(clueIconSize, Math.ceil(clothingMetrics.height))
+        const parts = [personTitleShown(p, slot) ? line : 0, appearanceText(p).length ? line : 0,
+                       p.rows.length ? p.rows.length*(clothingBandHeight("")+2)-2 : 0].filter(h => h > 0)
+        return parts.reduce((a,b) => a+b, 0) + 2*Math.max(0, parts.length-1)
     }
     function personOffset(slot) {
         let y = 0
@@ -13548,8 +13548,8 @@ Item {
                                                     Item {
                                                         width: parent.width
                                                         height: Math.max(root.clueIconSize,personLine.height)
-                                                        // v1.1 v2: the appearance sentence moved to the title line.
-                                                        visible: false
+                                                        // v1.1 v2: appearance line carries the only identity icon.
+                                                        visible: personLine.text.length > 0
                                                         ClueIcon { name: "clue-identity"; anchors.verticalCenter: parent.verticalCenter }
                                                     DispatchTicker {
                                                         id: personLine
@@ -13607,7 +13607,8 @@ Item {
                                                                 }
                                                                 ClueIcon {
                                                                     name: "clue-identity"
-                                                                    visible: personAppearance.fact.rows.findIndex(r => r.part === garment.partKey) === 0
+                                                                    // Garment rows keep the icon column empty (icon only on the appearance line).
+                                                                    visible: false
                                                                     anchors.verticalCenter: parent.verticalCenter
                                                                 }
                                                                 FactText {
