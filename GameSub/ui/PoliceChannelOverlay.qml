@@ -1131,6 +1131,10 @@ Item {
         return columns.filter(p => p.subjectId !== "suspect_c")
             .sort((a,b) => (rank[a.subjectId] ?? 5) - (rank[b.subjectId] ?? 5)).slice(0,2)
     }
+    // With two suspects the engine cannot bind unowned clothing to either person.
+    // Keep it visible as its own "복장 (미확인)" block instead of dropping a third column.
+    readonly property var unassignedClothingRows: appearanceColumns.filter(p => p.subjectId !== "unattributed").length >= 2
+        ? clothingRows.filter(r => r.subjectId === "unattributed") : []
     readonly property int clothingRowCount: Math.min(3,Math.max(0,...appearanceColumns.map(p => p.rows.length)))
     readonly property real personColumnWidth: (statusContent.width - (appearanceColumns.length > 1 ? 24 : 0))
         / Math.min(2, Math.max(1, appearanceColumns.length))
@@ -1163,7 +1167,18 @@ Item {
         // Different source languages can describe the same marking. Deduplicate
         // only identical complete display strings; never discard partial facts.
         const unique = parts.filter((text,index,array) => array.indexOf(text) === index)
-        return unique.join(" · ") || (item.known === true ? "인상착의 확인" : "")
+        return tidyIdentity(unique.join(" · ")) || (item.known === true ? "인상착의 확인" : "")
+    }
+    // The engine appends every reported attribute with " · ", so one person can read
+    // "라틴계 여성 · 건장한 체형 · 여성 · 30대". Drop repeated or contained words
+    // ("여성" inside "라틴계 여성") and order them ethnicity/gender, age, then the rest.
+    function tidyIdentity(text) {
+        const tokens = String(text || "").split(/\s*[·,，]\s*/).map(t => t.trim()).filter(t => t.length > 0)
+        const kept = tokens.filter((t,i) => tokens.indexOf(t) === i
+            && !tokens.some(o => o !== t && o.length > t.length && o.indexOf(t) >= 0))
+        const rank = t => /(남성|여성|남자|여자)/.test(t) ? 0 : /(\d+\s*대|젊은|중년|노년|나이)/.test(t) ? 1 : 2
+        return kept.map((t,i) => ({t: t, i: i})).sort((a,b) => rank(a.t)-rank(b.t) || a.i-b.i)
+            .map(x => x.t).join(" · ")
     }
     readonly property var threatObj: displayedStatus && displayedStatus.threat && displayedStatus.threat.label
                                       ? reportedFact(displayedStatus.threat) : null
@@ -13662,6 +13677,37 @@ Item {
                                                             }
                                                         }
                                                     }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    Column {
+                                        objectName: "policeUnassignedClothing"
+                                        width: parent.width
+                                        visible: root.unassignedClothingRows.length > 0
+                                        spacing: 2
+                                        HudText {
+                                            objectName: "policeUnassignedClothingTitle"
+                                            text: "복장 (미확인)"
+                                            color: root.cText2
+                                            font.pixelSize: root.pxMeta
+                                            font.weight: Font.Normal
+                                        }
+                                        Repeater {
+                                            model: root.unassignedClothingRows
+                                            delegate: Item {
+                                                required property var modelData
+                                                width: parent.width
+                                                height: root.clothingBandHeight("")
+                                                HudText {
+                                                    objectName: "policeUnassignedClothingRow"
+                                                    x: root.clueIconSize + root.clueGap
+                                                    width: parent.width - x
+                                                    anchors.verticalCenter: parent.verticalCenter
+                                                    text: modelData.description
+                                                    color: root.clothingInk(modelData)
+                                                    font.pixelSize: root.pxBody
+                                                    elide: Text.ElideRight
                                                 }
                                             }
                                         }
