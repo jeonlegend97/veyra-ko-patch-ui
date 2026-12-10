@@ -13778,10 +13778,10 @@ Item {
                                                 width: unitW.value
                                                 implicitHeight: root.supportChipHeight
                                                 radius: 3
-                                                // v1.1 (D): no fill, 1px stroke in the risk tone.
+                                                // v1.1 v2 (C): label filled with the risk tone (same-colour 1px stroke).
                                                 ToneTransition {
                                                     id: chipFill
-                                                    targetColor: "transparent"
+                                                    targetColor: root.stageTone(depChip.st,depChip.modelData.unit,depChip.modelData.direction)
                                                 }
                                                 ToneTransition {
                                                     id: chipBorder
