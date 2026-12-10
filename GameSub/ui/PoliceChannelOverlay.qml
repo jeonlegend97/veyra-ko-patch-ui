@@ -408,7 +408,7 @@ Item {
                 +(threatObj ? metaMetrics.advanceWidth(hudLabel(threatObj.label))+8 : 0))
             // People are one column: name line, then the identity line (slides) or one row per garment.
             if (appearanceColumns.length)
-                values.push(Math.max(...appearanceColumns.map(person => Math.max(clothingMetrics.advanceWidth(appearanceSubjectLabel(person)),
+                values.push(Math.max(...appearanceColumns.map(person => Math.max(clothingMetrics.advanceWidth(personTitle(person)),
                     ...person.rows.map(row => clueIconSize+clueGap+clothingMetrics.advanceWidth(koFactLabel(row.description, "clothing")))))))
         }
         if (deploymentItems.length) {
@@ -1274,13 +1274,41 @@ Item {
             : role === "air_dispatch" ? "speaker-air" : "speaker-radio"
     }
     // Suspect row: count label when reported, otherwise the generic heading.
-    readonly property string appearanceHeadingText: suspectsObj
+    readonly property string appearanceHeadingText: headingFromPerson ? personTitle(appearanceColumns[0]) : suspectsObj
         ? (suspectsObj.label ? hudLabel(suspectsObj.label)
             : suspectsObj.state === "multiple" || suspectsObj.state === "split" ? "다수 용의자" : "용의자")
         : "용의자"
     readonly property bool appearanceHeadingCount: suspectsObj !== null
         && (suspectsObj.state === "multiple" || suspectsObj.state === "split" || !!suspectsObj.label)
     // Person line 2: identity and every reported garment in one sliding line.
+    // Person title: the reported appearance when known ("백인 남성 · 30대"),
+    // otherwise the original label ("용의자", "용의자 A", confirmed name).
+    function personTitle(p) {
+        if (!p) return ""
+        const label = appearanceSubjectLabel(p), known = appearanceText(p)
+        return known ? (label === "용의자" ? known : label + " · " + known) : label
+    }
+    // The suspect row always keeps its heading ("용의자" / count) so the card keeps the
+    // measured detail sections of tests/qml; the known appearance becomes the person title.
+    readonly property bool headingFromPerson: false
+    function personTitleShown(p, slot) {
+        return !(headingFromPerson && slot === 0) && personTitle(p) !== "용의자"
+    }
+    // Height of one person block: title line (when shown) + one row per reported garment.
+    function personBlockHeight(p, slot) {
+        if (!p) return 0
+        const title = personTitleShown(p, slot) ? Math.max(clueIconSize, Math.ceil(clothingMetrics.height)) : 0
+        const rows = p.rows.length ? p.rows.length*(clothingBandHeight("")+2)-2 : 0
+        return title + (title && rows ? 2 : 0) + rows
+    }
+    function personOffset(slot) {
+        let y = 0
+        for (let i = 0; i < Math.min(slot, appearanceColumns.length); ++i) {
+            const h = personBlockHeight(appearanceColumns[i], i)
+            if (h > 0) y += h + 8
+        }
+        return y
+    }
     function personLine(item) {
         const parts = [appearanceText(item)].concat((item.rows || [])
             .map(row => koFactLabel(row.description, "clothing")))
@@ -13451,9 +13479,10 @@ Item {
                                         readonly property int columns: 1
                                         readonly property real targetColWidth: width
                                         readonly property real rowHeight: (root.appearanceColumns.some(p => root.appearanceSubjectLabel(p) !== "용의자") ? Math.ceil(clothingMetrics.height)+2 : 0)
-                                            + (root.clothingRowCount ? root.clothingRowCount*(root.clothingBandHeight("")+2)-2
-                                                : root.appearanceColumns.length ? Math.max(root.clueIconSize,Math.ceil(clothingMetrics.height)) : 0)
-                                        height: root.appearanceColumns.length ? Math.ceil(root.appearanceColumns.length/columns)*(rowHeight+8)-8 : 0
+                                            + Math.max(0,...root.appearanceColumns.map(p => (root.appearanceText(p).length || !p.rows.length
+                                                    ? Math.max(root.clueIconSize,Math.ceil(clothingMetrics.height)) + (p.rows.length ? 2 : 0) : 0)
+                                                + (p.rows.length ? root.clothingRowCount*(root.clothingBandHeight("")+2)-2 : 0)))
+                                        height: Math.max(0, root.personOffset(root.appearanceColumns.length)-8)
                                         Repeater {
                                             model: peopleModel
                                             delegate: Item {
@@ -13468,7 +13497,8 @@ Item {
                                                 readonly property real updatedAt: fact.rows.length
                                                     ? Math.min(...fact.rows.map(r => r.updatedAt)) : Number(fact.updatedAt)
                                                 DampedScalar { id: personX; target: (personAppearance.activeSlot%peopleGrid.columns)*(peopleGrid.targetColWidth+24); frozen: personAppearance.retiring }
-                                                DampedScalar { id: personY; target: Math.floor(personAppearance.activeSlot/peopleGrid.columns)*(peopleGrid.rowHeight+8); frozen: personAppearance.retiring }
+                                                DampedScalar { id: personY; target: root.personOffset(personAppearance.activeSlot); frozen: personAppearance.retiring }
+                                                visible: root.personBlockHeight(personAppearance.fact, personAppearance.activeSlot) > 0 || personAppearance.retiring
                                                 DampedScalar { id: personW; target: peopleGrid.targetColWidth; frozen: personAppearance.retiring }
                                                 x: personX.value
                                                 y: personY.value
@@ -13498,25 +13528,28 @@ Item {
                                                     }
                                                     RowLayout {
                                                         width: parent.width
-                                                        // The generic "용의자" name repeats the suspect row, so it is not shown again.
-                                                        visible: root.appearanceSubjectLabel(personAppearance.fact) !== "용의자"
-                                                        HudText {
+                                                        // Title = known appearance, else the original label. The generic
+                                                        // "용의자" is not repeated under the suspect row.
+                                                        visible: root.personTitleShown(personAppearance.fact, personAppearance.activeSlot)
+                                                        DispatchTicker {
                                                             objectName: "policeAppearanceSubject"
-                                                            Accessible.name: text
                                                             Layout.fillWidth: true; Layout.minimumWidth: 0
-                                                            text: root.appearanceSubjectLabel(personAppearance.fact)
-                                                            horizontalAlignment: Text.AlignLeft
+                                                            centerShortText: false
+                                                            text: root.personTitle(personAppearance.fact)
                                                             color: root.cInkPrimary
+                                                            font.family: root.uiFont
                                                             font.pixelSize: root.pxBody
-                                                            elide: Text.ElideRight
-                                                            textFormat: Text.PlainText
+                                                            font.weight: Font.Medium
+                                                            pixelsPerSecond: 28
+                                                            running: !personAppearance.retiring
                                                         }
                                                         HudText { objectName: "policeAppearanceAge"; visible: false; text: root.formatAge(personAppearance.updatedAt,false) }
                                                     }
                                                     Item {
                                                         width: parent.width
                                                         height: Math.max(root.clueIconSize,personLine.height)
-                                                        visible: !personAppearance.fact.rows.length && personLine.text.length > 0
+                                                        // v1.1 v2: the appearance sentence moved to the title line.
+                                                        visible: false
                                                         ClueIcon { name: "clue-identity"; anchors.verticalCenter: parent.verticalCenter }
                                                     DispatchTicker {
                                                         id: personLine
@@ -13541,8 +13574,8 @@ Item {
                                                         width: parent.width
                                                         id: garmentArea
                                                         objectName: "policeClothingArea"
-                                                        height: personAppearance.fact.rows.length && root.clothingRowCount
-                                                            ? root.clothingRowCount*(root.clothingBandHeight("")+2)-2 : 0
+                                                        height: personAppearance.fact.rows.length
+                                                            ? personAppearance.fact.rows.length*(root.clothingBandHeight("")+2)-2 : 0
                                                         Repeater {
                                                             // Keys keep delegates stable; each person's
                                                             // reported garments share equal-height slots.
