@@ -16,6 +16,10 @@ GameSub/ui/
 - `main`: v1.1 배포본 그대로 (2026.12.09)
 - 다음 작업: Figma Compact v2(2026-12-10) 사양 반영
 
+## 비교 페이지
+
+- `docs/index.html` — BEFORE v1.0 ↔ AFTER Compact v2(Figma 12/10) HUD 비교 (단일 HTML, 서체·아이콘 내장)
+
 ## 디자인
 
 - Figma: https://www.figma.com/design/EPdtbhmlxZZVtduYJVATX9
