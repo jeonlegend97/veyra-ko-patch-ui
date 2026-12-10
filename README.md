@@ -23,8 +23,8 @@ GameSub/ui/
 ## 디자인
 
 - Figma: https://www.figma.com/design/EPdtbhmlxZZVtduYJVATX9
-  - **Veyra HUD**: AFTER 컴포넌트, BEFORE ↔ AFTER 비교, 추격 시뮬레이션, Compact HUD 비교
-  - **Handoff · QML 패치**: 사양. 13장 "v1.1"가 1~12장보다 우선합니다.
+  - **Veyra HUD**: AFTER 컴포넌트, BEFORE ↔ AFTER 비교, 추격 시뮬레이션, v1.1 HUD 비교
+  - **Handoff · QML 패치**: 사양. 13장 "v1.1"이 1~12장보다 우선합니다.
 
 ## 라이선스
 
