@@ -1131,10 +1131,6 @@ Item {
         return columns.filter(p => p.subjectId !== "suspect_c")
             .sort((a,b) => (rank[a.subjectId] ?? 5) - (rank[b.subjectId] ?? 5)).slice(0,2)
     }
-    // With two suspects the engine cannot bind unowned clothing to either person.
-    // Keep it visible as its own "복장 (미확인)" block instead of dropping a third column.
-    readonly property var unassignedClothingRows: appearanceColumns.filter(p => p.subjectId !== "unattributed").length >= 2
-        ? clothingRows.filter(r => r.subjectId === "unattributed") : []
     readonly property int clothingRowCount: Math.min(3,Math.max(0,...appearanceColumns.map(p => p.rows.length)))
     readonly property real personColumnWidth: (statusContent.width - (appearanceColumns.length > 1 ? 24 : 0))
         / Math.min(2, Math.max(1, appearanceColumns.length))
@@ -13677,37 +13673,6 @@ Item {
                                                             }
                                                         }
                                                     }
-                                                }
-                                            }
-                                        }
-                                    }
-                                    Column {
-                                        objectName: "policeUnassignedClothing"
-                                        width: parent.width
-                                        visible: root.unassignedClothingRows.length > 0
-                                        spacing: 2
-                                        HudText {
-                                            objectName: "policeUnassignedClothingTitle"
-                                            text: "복장 (미확인)"
-                                            color: root.cText2
-                                            font.pixelSize: root.pxMeta
-                                            font.weight: Font.Normal
-                                        }
-                                        Repeater {
-                                            model: root.unassignedClothingRows
-                                            delegate: Item {
-                                                required property var modelData
-                                                width: parent.width
-                                                height: root.clothingBandHeight("")
-                                                HudText {
-                                                    objectName: "policeUnassignedClothingRow"
-                                                    x: root.clueIconSize + root.clueGap
-                                                    width: parent.width - x
-                                                    anchors.verticalCenter: parent.verticalCenter
-                                                    text: modelData.description
-                                                    color: root.clothingInk(modelData)
-                                                    font.pixelSize: root.pxBody
-                                                    elide: Text.ElideRight
                                                 }
                                             }
                                         }
