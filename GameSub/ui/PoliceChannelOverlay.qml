@@ -1128,8 +1128,29 @@ Item {
                 updatedAt: Math.min(...rows.map(r => r.updatedAt))}))
         }
         const rank = {suspect_a: 0, suspect_b: 1, suspect_single: 2, jason_duval: 3, lucia_caminos: 4}
-        return columns.filter(p => p.subjectId !== "suspect_c")
-            .sort((a,b) => (rank[a.subjectId] ?? 5) - (rank[b.subjectId] ?? 5)).slice(0,2)
+        const people = columns.filter(p => p.subjectId !== "suspect_c")
+            .sort((a,b) => (rank[a.subjectId] ?? 5) - (rank[b.subjectId] ?? 5))
+        // The engine may label one suspect's reports differently (suspect_single,
+        // unattributed, separate report ids). Without evidence of two people, the
+        // garments belong under that person's appearance line in one column.
+        const generic = ["unattributed", "suspect_single", "inherit_composed_subject"]
+        const named = people.map(p => String(p.subjectId)).filter((id,i,a) => generic.indexOf(id) < 0 && a.indexOf(id) === i)
+        const several = suspectsObj !== null && (suspectsObj.state === "multiple" || suspectsObj.state === "split")
+        if (people.length > 1 && !several && named.length <= 1) {
+            const lead = people.find(p => generic.indexOf(String(p.subjectId)) < 0)
+                || people.find(p => appearanceText(p).length) || people[0]
+            const rows = {}
+            for (const p of people) for (const r of p.rows)
+                if (!rows[r.part] || Number(r.updatedAt) >= Number(rows[r.part].updatedAt)) rows[r.part] = r
+            const order = ["headgear","top","fullBody","bottom"]
+            const merged = Object.assign({}, lead, {rows: order.filter(k => rows[k]).map(k => rows[k])})
+            if (!appearanceText(merged).length) {
+                const described = people.find(p => appearanceText(p).length)
+                if (described) { merged.description = described.description; merged.marking = described.marking }
+            }
+            return [merged]
+        }
+        return people.slice(0,2)
     }
     readonly property int clothingRowCount: Math.min(3,Math.max(0,...appearanceColumns.map(p => p.rows.length)))
     readonly property real personColumnWidth: (statusContent.width - (appearanceColumns.length > 1 ? 24 : 0))
