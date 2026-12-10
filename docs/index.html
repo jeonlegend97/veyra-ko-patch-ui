@@ -28,10 +28,10 @@
 .c-units{padding-top:8px}
 .c-ico-gap{display:inline-block;width:16px;height:16px;flex:none}
 .c-val{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.c-unitgrid{display:inline-grid;grid-template-columns:repeat(var(--cols,1),1fr);gap:4px 8px;max-width:100%}
+.c-unitgrid{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px;max-width:100%}.c-unitgrid .c-brk{flex-basis:100%;height:0}
 .c-units.rule{border-top:1px solid rgba(255,255,255,.10)}
 .c-unit{display:flex;align-items:center;min-width:0;font-size:12px;font-weight:500}
-.c-chip{display:flex;justify-content:center;width:100%;align-items:center;gap:4px;max-width:100%;min-width:0;height:22px;box-sizing:border-box;padding:1px 6px 1px 4px;border:1px solid;border-radius:3px;line-height:18px}
+.c-chip{display:flex;justify-content:flex-start;width:max-content;align-items:center;gap:4px;max-width:100%;min-width:0;height:22px;box-sizing:border-box;padding:1px 5px;border:1px solid;border-radius:3px;line-height:18px}
 .c-unit img{width:16px;height:16px;flex:none}
 .c-chip span{white-space:nowrap;overflow:hidden;text-overflow:clip;min-width:0}
 .tick{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap}
@@ -413,7 +413,7 @@ function compactStatus(scene,air){
  if(scene.ground) units.push(['stage-on-scene',$('scene').value==='reference'||$('scene').value==='long'?'전술 병력 현장 도착':'경찰 병력 현장 도착',false]);
  if(scene.roadblock) units.push(['stage-on-scene','도로 차단 완료',false]);
  const cols=Math.min(2,units.length);
- const unitHtml=units.length?`<div class="c-units${rows.length?' rule':''}"><div class="c-unitgrid" style="--cols:${cols}">${units.map(([k,t,dim])=>unitChip(k,t,dim)).join('')}</div></div>`:'';
+ const unitHtml=units.length?`<div class="c-units${rows.length?' rule':''}"><div class="c-unitgrid" style="--cols:${cols}">${units.map(([k,t,dim],i)=>(i&&i%2===0?'<i class="c-brk"></i>':'')+unitChip(k,t,dim)).join('')}</div></div>`:'';
  // Width follows the Veyra formula: content + 14 each side, 260–300 (CSS max-content).
  return `<div class="c-status status">${head}${rows.join('')}${unitHtml}</div>`;
 }

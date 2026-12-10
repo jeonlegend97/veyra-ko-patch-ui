@@ -413,8 +413,8 @@ Item {
                     ...person.rows.map(row => clueIconSize+clueGap+clothingMetrics.advanceWidth(koFactLabel(row.description, "clothing")))))))
         }
         if (deploymentItems.length) {
-            const columns = Math.min(2,deploymentItems.length)
-            values.push(columns*deploymentChipNaturalWidth+(columns-1)*8)
+            const slots = supportSlots(statusWidthLimit-2*statusHorizontalPadding)
+            values.push(Math.max(...slots.map(c => c.x + c.w)))
         }
         return Math.ceil(Math.min(statusWidthLimit,Math.max(Math.min(statusMinWidth,statusWidthLimit),Math.max(...values)+2*statusHorizontalPadding)))
     }
@@ -12878,6 +12878,20 @@ Item {
     }
     Component.onCompleted: { console.info("[SongGrylls Korean HUD review] loaded"); presentationReady = true; refreshStatusPresentation(); synchronizeSupport(); syncDeploymentModel(); syncPeopleModel() }
     // Label (D): left 4 + icon 16 + gap 4 + text + right 6 (+1 rounding slack), stroke drawn inside.
+    // Each support chip hugs its own label (icon 16 + gap 4 + label + 2*5 inset + 1 stroke slack).
+    function deploymentChipWidth(item) { return item ? Math.ceil(depMetrics.advanceWidth(stageLabel(item)))+31 : 0 }
+    // Left-packed flow: up to two chips per row, wrapping when the pair does not fit.
+    function supportSlots(rowWidth) {
+        const out = []; let x = 0, y = 0, inRow = 0
+        for (const item of deploymentItems) {
+            const w = Math.min(rowWidth, deploymentChipWidth(item))
+            if (inRow > 0 && (inRow >= 2 || x + 8 + w > rowWidth)) { x = 0; y += supportChipHeight + 8; inRow = 0 }
+            const left = inRow ? x + 8 : 0
+            out.push({x: left, y: y, w: w})
+            x = left + w; inRow += 1
+        }
+        return out
+    }
     readonly property real deploymentChipNaturalWidth: Math.ceil(Math.max(0,
         ...deploymentItems.map(item => Math.ceil(depMetrics.advanceWidth(stageLabel(item)))))+31)
     readonly property bool showDeploymentChip: deploymentItems.length > 0
@@ -13709,7 +13723,10 @@ Item {
                                         // width (equal-width contract), never wider than half the row.
                                         readonly property int columns: Math.min(2,Math.max(1,root.deploymentItems.length))
                                         readonly property real unitWidth: Math.min((width-(columns-1)*spacing)/columns,root.deploymentChipNaturalWidth)
-                                        height: root.deploymentItems.length ? Math.ceil(root.deploymentItems.length/columns)*(root.supportChipHeight+spacing)-spacing : 0
+                                        // v1.1 v2: chips hug their own label and pack from the left.
+                                        readonly property var slots: root.supportSlots(width)
+                                        function slot(i) { return slots[Math.min(i, slots.length-1)] || {x: 0, y: 0, w: 0} }
+                                        height: slots.length ? slots[slots.length-1].y + root.supportChipHeight : 0
                                         Repeater {
                                             model: deploymentModel
                                             delegate: Rectangle {
@@ -13717,9 +13734,9 @@ Item {
                                                 required property var fact
                                                 required property bool retiring
                                                 required property int activeSlot
-                                                DampedScalar { id: unitX; target: (depChip.activeSlot%supportUnits.columns)*(supportUnits.unitWidth+supportUnits.spacing); frozen: depChip.retiring }
-                                                DampedScalar { id: unitY; target: Math.floor(depChip.activeSlot/supportUnits.columns)*(root.supportChipHeight+supportUnits.spacing); frozen: depChip.retiring }
-                                                DampedScalar { id: unitW; target: supportUnits.unitWidth; frozen: depChip.retiring }
+                                                DampedScalar { id: unitX; target: supportUnits.slot(depChip.activeSlot).x; frozen: depChip.retiring }
+                                                DampedScalar { id: unitY; target: supportUnits.slot(depChip.activeSlot).y; frozen: depChip.retiring }
+                                                DampedScalar { id: unitW; target: supportUnits.slot(depChip.activeSlot).w; frozen: depChip.retiring }
                                                 x: unitX.value
                                                 y: unitY.value
                                                 readonly property var modelData: fact
@@ -13757,7 +13774,7 @@ Item {
                                                 readonly property bool fresh: root.isFreshEnough(modelData.updatedAt)
                                                 readonly property bool mobilizing: phase === "incoming"
                                                 readonly property bool inactive: ["unavailable","withdrawn","leaving"].indexOf(phase) >= 0
-                                                implicitWidth: supportUnits.unitWidth
+                                                implicitWidth: supportUnits.slot(depChip.activeSlot).w
                                                 width: unitW.value
                                                 implicitHeight: root.supportChipHeight
                                                 radius: 3
@@ -13785,7 +13802,7 @@ Item {
                                                     transform: Translate { y: deploymentMotion.lift }
                                                     anchors.centerIn: parent
                                                     anchors.alignWhenCentered: false
-                                                    width: Math.max(0,Math.min(depChip.retiring ? depChip.width-10 : supportUnits.unitWidth-10,
+                                                    width: Math.max(0,Math.min(depChip.width-10,
                                                         Math.ceil(depLabel.implicitWidth)+21))
                                                     spacing: 4
                                                     ClueIcon {

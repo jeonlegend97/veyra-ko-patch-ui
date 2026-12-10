@@ -24,7 +24,7 @@ GameSub/ui/
 - 용의자 행: 인원 수(없으면 "용의자") + 오른쪽 무장 라벨(#771818)
 - 인물(한 열): 이름(용의자 A·실명, 일반 "용의자"는 생략) / 신원 아이콘 + 인상착의(길면 슬라이드) / 옷차림 부위마다 한 줄(아이콘 자리 비움)
 - 지원 병력: 외곽선 라벨(D안) — 위험 #B5452E · 경계 #94701A · 해제 #4E6E62 · 비활성 #3A3F46(50%).
-  두 라벨은 가장 긴 라벨 폭으로 같게 맞추고 왼쪽부터 붙여 배치
+  라벨 폭은 각자 문구에 맞춤(문구 + 31, 좌우 여백 동일). 왼쪽부터 간격 8, 한 줄에 최대 2개, 넘치면 다음 줄
 - 무전 줄: 화자 아이콘 16 + "화자:"(색) + 대사 13, 장평 93% · 자간 +2%, 이전 줄 50%
 - NPC·라디오·팟캐스트 자막: SUIT Medium, 외곽선 + 그림자
 - 서체: 전체 SUIT (BEFORE의 맑은 고딕 / Spoqa Han Sans Neo 대체)
@@ -40,7 +40,12 @@ GameSub/ui/
 - 통과: police_concurrent · display_modes · idle · motion · position · unexposed_layout · npc_modes
 - v1.0에서도 실패하던 것: demo_contract · relations · support_flow · ticker(중국어 문구 기대) · dialogue_captions · gamesub_settings · video_overlay
 - v1.1 배포본과 같은 이유로 실패: police_side_motion (v1.1에서 2초 지원 알림 배너를 없앰)
-- ticker 안의 "지원 칩 양끝 정렬" 검사는 v1.1 v2의 좌측 정렬과 다릅니다(디자인 결정).
+- ticker 안의 "지원 칩 양끝 정렬 · 같은 폭" 검사는 v1.1 v2의 좌측 정렬 · 문구 폭 라벨과 다릅니다(디자인 결정).
+
+## 번역 필요 (미반영)
+
+- 신원이 확보된 인물 이름이 게임 원문 그대로 영어로 나옵니다(예: Lucia, Jason). 한국어 표기(루시아, 제이슨)로 바꿔야 합니다.
+  번역 로직(`koFactLabel` 이름 처리) 범위라 UI만 바꾼 v1.1 v2에는 넣지 않았습니다. v1.1 배포본도 같은 동작입니다.
 
 ## 비교 페이지
 
