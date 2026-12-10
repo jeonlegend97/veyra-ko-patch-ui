@@ -255,14 +255,14 @@ Item {
     readonly property real designHeight: hudScale > 0 ? vH/hudScale : 1080
     readonly property bool hasVideoArea: hudScale > 0
     readonly property string layoutMode: "proportional"
-    // v1.1 (Figma 12/10): title 13 Bold, values 12 Medium, labels/age 11,
-    // radio speaker + line 13, original line 11. Icons are 16px.
-    readonly property int pxHeadline: 13
-    readonly property int pxBody: 12
-    readonly property int pxMeta: 11
-    readonly property int pxAge: 11
-    readonly property int pxCaption: 13
-    readonly property int pxSource: 11
+    // v1.1 v3 (12/10): title 16 Bold, values 14 Medium, labels/age 13,
+    // radio speaker + line 15, original line 13. Icons are 16px.
+    readonly property int pxHeadline: 16
+    readonly property int pxBody: 14
+    readonly property int pxMeta: 13
+    readonly property int pxAge: 13
+    readonly property int pxCaption: 15
+    readonly property int pxSource: 13
     readonly property int clueIconSize: 16
     readonly property int clueGap: 6
     readonly property int supportChipHeight: 22
@@ -370,7 +370,9 @@ Item {
     readonly property int animExitMs: 200
     readonly property int layoutDurationMs: 240
     // Existing 1080p gameplay frames place the minimap between x=32 and x=332.
-    readonly property real nativeMinimapWidth: 300
+    // v1.1 v3: board max width 350 (was the 300px minimap width) so the
+    // larger 16/15/14/13 type fits two suspect columns without clipping.
+    readonly property real nativeMinimapWidth: 350
     readonly property int statusHorizontalPadding: 14
     property real statusMinWidth: 260
     property real statusMaxWidth: nativeMinimapWidth
