@@ -407,10 +407,12 @@ Item {
             values.push(clueIconSize+clueGap+clothingMetrics.advanceWidth(appearanceHeadingText)+8
                 +(threatObj ? metaMetrics.advanceWidth(hudLabel(threatObj.label))+8 : 0))
             // People are one column: name line, then the identity line (slides) or one row per garment.
-            if (appearanceColumns.length)
-                values.push(Math.max(...appearanceColumns.map(person => Math.max(clothingMetrics.advanceWidth(personTitle(person)),
+            if (appearanceColumns.length) {
+                const personWidth = Math.max(...appearanceColumns.map(person => Math.max(clothingMetrics.advanceWidth(personTitle(person)),
                     clueIconSize+clueGap+clothingMetrics.advanceWidth(appearanceText(person)),
-                    ...person.rows.map(row => clueIconSize+clueGap+clothingMetrics.advanceWidth(koFactLabel(row.description, "clothing")))))))
+                    ...person.rows.map(row => clueIconSize+clueGap+clothingMetrics.advanceWidth(koFactLabel(row.description, "clothing"))))))
+                values.push(peopleColumns*personWidth + (peopleColumns-1)*24)
+            }
         }
         if (deploymentItems.length) {
             const slots = supportSlots(statusWidthLimit-2*statusHorizontalPadding)
@@ -1301,10 +1303,15 @@ Item {
                        p.rows.length ? p.rows.length*(clothingBandHeight("")+2)-2 : 0].filter(h => h > 0)
         return parts.reduce((a,b) => a+b, 0) + 2*Math.max(0, parts.length-1)
     }
+    // Two or more people sit side by side (two columns, original layout); one person uses the full row.
+    readonly property int peopleColumns: appearanceColumns.length >= 2 ? 2 : 1
     function personOffset(slot) {
         let y = 0
-        for (let i = 0; i < Math.min(slot, appearanceColumns.length); ++i) {
-            const h = personBlockHeight(appearanceColumns[i], i)
+        const rows = Math.floor(slot/peopleColumns)
+        for (let r = 0; r < rows; ++r) {
+            let h = 0
+            for (let i = r*peopleColumns; i < Math.min((r+1)*peopleColumns, appearanceColumns.length); ++i)
+                h = Math.max(h, personBlockHeight(appearanceColumns[i], i))
             if (h > 0) y += h + 8
         }
         return y
@@ -13490,13 +13497,21 @@ Item {
                                         objectName: "policePeopleGrid"
                                         width: parent.width
                                         // v1.1: one column; each person = name line (unless generic) + one sliding line.
-                                        readonly property int columns: 1
-                                        readonly property real targetColWidth: width
+                                        readonly property int columns: root.peopleColumns
+                                        readonly property real targetColWidth: columns > 1 ? (width-24*(columns-1))/columns : width
                                         readonly property real rowHeight: (root.appearanceColumns.some(p => root.appearanceSubjectLabel(p) !== "용의자") ? Math.ceil(clothingMetrics.height)+2 : 0)
                                             + Math.max(0,...root.appearanceColumns.map(p => (root.appearanceText(p).length || !p.rows.length
                                                     ? Math.max(root.clueIconSize,Math.ceil(clothingMetrics.height)) + (p.rows.length ? 2 : 0) : 0)
                                                 + (p.rows.length ? root.clothingRowCount*(root.clothingBandHeight("")+2)-2 : 0)))
-                                        height: Math.max(0, root.personOffset(root.appearanceColumns.length)-8)
+                                        height: Math.max(0, root.personOffset(Math.ceil(root.appearanceColumns.length/columns)*columns)-8)
+                                        Rectangle {
+                                            // Faint centre line between the two suspect columns.
+                                            objectName: "policePeopleColumnDivider"
+                                            visible: peopleGrid.columns > 1
+                                            x: Math.round(peopleGrid.targetColWidth + 11.5); y: 0
+                                            width: 1; height: peopleGrid.height
+                                            color: root.cDivider
+                                        }
                                         Repeater {
                                             model: peopleModel
                                             delegate: Item {
@@ -13536,7 +13551,7 @@ Item {
                                                         width: 0; height: 0
                                                         Rectangle {
                                                             objectName: "policePersonDivider"
-                                                            visible: personAppearance.activeSlot > 0
+                                                            visible: personAppearance.activeSlot >= peopleGrid.columns
                                                             x: 0; y: -5; width: 40; height: 1; color: root.cDivider
                                                         }
                                                     }
