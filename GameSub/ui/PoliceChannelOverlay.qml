@@ -13508,8 +13508,9 @@ Item {
                                             // Faint centre line between the two suspect columns.
                                             objectName: "policePeopleColumnDivider"
                                             visible: peopleGrid.columns > 1
-                                            x: Math.round(peopleGrid.targetColWidth + 11.5); y: 0
-                                            width: 1; height: peopleGrid.height
+                                            // Half the people height, vertically centred.
+                                            x: Math.round(peopleGrid.targetColWidth + 11.5); y: Math.round(peopleGrid.height/4)
+                                            width: 1; height: Math.round(peopleGrid.height/2)
                                             color: root.cDivider
                                         }
                                         Repeater {
@@ -13678,7 +13679,8 @@ Item {
                                 source: root.showSuspectsChip && !(root.appearanceColumns.length || root.threatObj) || root.showDeploymentChip ? true : null
                                 // Hairline only when fact/people rows sit between the header and support.
                                 Rectangle {
-                                    y: 3
+                                    id: supportRule
+                                    y: 7
                                     width: parent.width
                                     height: 1
                                     color: root.cDivider
@@ -13688,7 +13690,7 @@ Item {
                                 }
                                 Column {
                                     id: supportList
-                                    y: 8
+                                    y: supportRule.visible ? 12 : 8
                                     width: parent.width
                                     spacing: 6
 
