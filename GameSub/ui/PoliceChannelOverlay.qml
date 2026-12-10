@@ -1164,7 +1164,20 @@ Item {
             }
             return [merged]
         }
-        return people.slice(0,2)
+        // Radio describes a suspect first, then that suspect's clothes. When the engine
+        // leaves the clothes unowned, give them to the person whose description came
+        // last before them (within 15 s, if that person has no clothes yet). Otherwise
+        // the garments would become a third column and drop out of the two shown.
+        const owned = people.filter(p => !(p.subjectId === "unattributed" && !appearanceText(p).length && p.rows.length))
+        for (const loose of people.filter(p => owned.indexOf(p) < 0)) {
+            const at = Number(loose.updatedAt)
+            const before = owned.filter(p => appearanceText(p).length && !p.rows.length
+                && Number(p.updatedAt) <= at && at - Number(p.updatedAt) <= 15)
+                .sort((x,y) => Number(y.updatedAt) - Number(x.updatedAt))[0]
+            if (before) before.rows = loose.rows
+            else owned.push(loose)
+        }
+        return owned.slice(0,2)
     }
     readonly property int clothingRowCount: Math.min(3,Math.max(0,...appearanceColumns.map(p => p.rows.length)))
     readonly property real personColumnWidth: (statusContent.width - (appearanceColumns.length > 1 ? 24 : 0))
