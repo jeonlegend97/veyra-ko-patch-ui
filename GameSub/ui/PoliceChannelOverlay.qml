@@ -1136,7 +1136,9 @@ Item {
         const generic = ["unattributed", "suspect_single", "inherit_composed_subject"]
         const named = people.map(p => String(p.subjectId)).filter((id,i,a) => generic.indexOf(id) < 0 && a.indexOf(id) === i)
         const several = suspectsObj !== null && (suspectsObj.state === "multiple" || suspectsObj.state === "split")
-        if (people.length > 1 && !several && named.length <= 1) {
+        // Two different descriptions stay apart: they may be two people.
+        const described = people.filter(p => appearanceText(p).length > 0)
+        if (people.length > 1 && !several && named.length <= 1 && described.length <= 1) {
             const lead = people.find(p => generic.indexOf(String(p.subjectId)) < 0)
                 || people.find(p => appearanceText(p).length) || people[0]
             const rows = {}
