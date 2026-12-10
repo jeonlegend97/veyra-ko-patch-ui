@@ -13,18 +13,18 @@ GameSub/ui/
 
 ## 현재 상태
 
-- `main`: v1.1 배포본 그대로 (2026.12.09)
-- 다음 작업: Figma Compact v2(2026-12-10) 사양 반영
+- `main`: 12/09 작업본(v1.1 배포 전) 그대로
+- 다음 작업: Figma v1.1(2026-12-10) 사양을 QML에 반영
 
 ## 비교 페이지
 
-- `docs/index.html` — BEFORE v1.0 ↔ AFTER Compact v2(Figma 12/10) HUD 비교 (단일 HTML, 서체·아이콘 내장)
+- `docs/index.html` — BEFORE v1.0 ↔ AFTER v1.1(Figma 12/10) HUD 비교 (단일 HTML, 서체·아이콘 내장)
 
 ## 디자인
 
 - Figma: https://www.figma.com/design/EPdtbhmlxZZVtduYJVATX9
   - **Veyra HUD**: AFTER 컴포넌트, BEFORE ↔ AFTER 비교, 추격 시뮬레이션, Compact HUD 비교
-  - **Handoff · QML 패치**: 사양. 13장 "Compact HUD (v2)"가 1~12장보다 우선합니다.
+  - **Handoff · QML 패치**: 사양. 13장 "v1.1"가 1~12장보다 우선합니다.
 
 ## 라이선스
 
