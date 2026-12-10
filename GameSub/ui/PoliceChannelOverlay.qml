@@ -1339,7 +1339,10 @@ Item {
     // measured detail sections of tests/qml; the known appearance becomes the person title.
     readonly property bool headingFromPerson: false
     function personTitleShown(p, slot) {
-        return !(headingFromPerson && slot === 0) && personTitle(p) !== "용의자"
+        // Side-by-side columns share one title line: when any column is named
+        // (용의자 B), an unnamed column shows "용의자" so both identity lines align.
+        return !(headingFromPerson && slot === 0) && (personTitle(p) !== "용의자"
+            || peopleColumns > 1 && appearanceColumns.some(q => personTitle(q) !== "용의자"))
     }
     // Height of one person block: name (unless generic) + appearance line (icon) + one row per garment.
     function personBlockHeight(p, slot) {
