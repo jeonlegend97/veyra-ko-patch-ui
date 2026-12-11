@@ -242,14 +242,14 @@ for weight, name in [(400, 'Regular'), (500, 'Medium'), (600, 'SemiBold'), (700,
     b = base64.b64encode(open(out, 'rb').read()).decode()
     faces.append(f'@font-face{{font-family:"SUIT";font-weight:{weight};src:url(data:font/woff2;base64,{b}) format("woff2")}}')
 s = s.replace('<style>', '<style>' + ''.join(faces) + '\n', 1)
-s = s.replace('</title>','</title><meta name="claude:search" content="GTA6 Veyra 경찰 HUD 비교 페이지. 상황과 지원 단계, 화면 위치를 골라 기존 v1.0 상황판·무전 자막과 배포 예정 v1.1 리디자인을 나란히 비교한다. 어두운 게임 화면 위 반투명 HUD 시안과 변경점 표, 아이콘 목록으로 구성된 디자인 비교 문서."/>',1)
+s = s.replace('</title>','</title><meta name="claude:search" content="GTA6 Veyra 경찰 HUD 비교 페이지. 상황과 지원 단계, 화면 위치를 골라 기존 v1.0 상황판·무전 자막과 v1.2.1 리디자인을 나란히 비교한다. 어두운 게임 화면 위 반투명 HUD 시안과 변경점 표, 아이콘 목록으로 구성된 디자인 비교 문서."/>',1)
 
-# v1.1 v2: this release is the UI-only revision of the deployed v1.1.
-for a, b in [('v1.0 / v1.1 경찰 HUD 비교', 'v1.0 / v1.1 v2 경찰 HUD 비교'), ('v1.1 시안으로', 'v1.1 v2 시안으로'),
-             ('v1.1 배포 예정', 'v1.1 v2'), ('<th>v1.1</th>', '<th>v1.1 v2</th>'), ('13장 v1.1', '13장 v1.1 v2'),
+# v1.2.1: this release is the UI-only revision of the deployed v1.1.
+for a, b in [('v1.0 / v1.1 경찰 HUD 비교', 'v1.0 / v1.2.1 경찰 HUD 비교'), ('v1.1 시안으로', 'v1.2.1 시안으로'),
+             ('v1.1 배포 예정', 'v1.2.1'), ('<th>v1.1</th>', '<th>v1.2.1</th>'), ('13장 v1.1', '13장 v1.2.1'),
              ('Figma v1.1 사양의 재현이며 아직 QML로 구현되지 않았습니다.', '이 페이지가 디자인 기준이며, 같은 값을 QML에 반영합니다.'),
              ('QML에서는 55% 단색으로 대체될 수 있습니다.', 'QML에서는 60% 단색으로 대체합니다.'),
-             ('data-ver="new" class="on">v1.1</button>', 'data-ver="new" class="on">v1.1 v2</button>')]:
+             ('data-ver="new" class="on">v1.1</button>', 'data-ver="new" class="on">v1.2.1</button>')]:
     s = s.replace(a, b)
 open(OUT, 'w', encoding='utf-8').write(s)
 print('written', OUT, len(s)//1024, 'KB', 'glyphs', len(chars))

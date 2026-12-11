@@ -44,8 +44,8 @@ TEXT = {
  '[아이콘] 제목 [시간]': ('[icon] title [time]', '[图标] 标题 [时间]'),
  'v1.0 원본': ('v1.0 original', 'v1.0 原版'),
  'v1.0 원본 Canvas 아이콘 보기': ('Show the v1.0 Canvas icons', '查看 v1.0 原版 Canvas 图标'),
- '같은 상황을 v1.0 원본과 v1.1 v2 시안으로 나란히 그립니다. 상황 · 지원 단계 · 화면 위치를 바꿔 보세요.':
-   ('The same scene drawn with the v1.0 original and the v1.1 v2 design side by side. Change the scene, support stage and screen position.', '同一情景下 v1.0 原版与 v1.1 v2 设计并排显示。可切换情景、支援阶段与画面位置。'),
+ '같은 상황을 v1.0 원본과 v1.2.1 시안으로 나란히 그립니다. 상황 · 지원 단계 · 화면 위치를 바꿔 보세요.':
+   ('The same scene drawn with the v1.0 original and the v1.2.1 design side by side. Change the scene, support stage and screen position.', '同一情景下 v1.0 原版与 v1.2.1 设计并排显示。可切换情景、支援阶段与画面位置。'),
  '같은 상황을 언어별로 그렸습니다. 한국어는 SUIT, 중국어는 본고딕(Source Han Sans), 영어·스페인어는 Roboto Condensed 계열을 씁니다. 길이가 다른 언어에서도 폭 260–350 · 슬라이드 규칙이 그대로 유지되는지 보는 용도입니다.':
    ('The same scene in each language. Korean uses SUIT, Chinese Source Han Sans, English and Spanish Roboto Condensed. Checks that the 260–350 width and sliding rules hold for every text length.',
     '同一情景的各语言版本。韩语使用 SUIT，中文使用思源黑体，英语和西班牙语使用 Roboto Condensed，用于检查 260–350 宽度与滚动规则在不同文字长度下是否成立。'),
@@ -166,7 +166,7 @@ TEXT = {
 PRE_KO = '''AFTER   이 페이지 (12/11부터 디자인 기준) · QML: GitHub jeonlegend97/veyra-ko-patch-ui
         Figma EPdtbhmlxZZVtduYJVATX9 (2026-12-10, 보관본)
         Veyra HUD › After v4 / Situation · After v3 / Person · After v5 / Support Unit · After v3 / Radio Line · After v4 / Clue Icon
-        Handoff · QML 패치 › 13장 v1.1 v2
+        Handoff · QML 패치 › 13장 v1.2.1
 
 대조   Veyra v2.2.5 원본 QML 및 tests/qml (경과 시간 · 지원 칩 같은 폭 · 좌우 여백 14 · 폭 260–350)
 
@@ -175,7 +175,7 @@ PRE = {
  'en': '''AFTER   This page (design source since 12/11) · QML: GitHub jeonlegend97/veyra-ko-patch-ui
         Figma EPdtbhmlxZZVtduYJVATX9 (2026-12-10, archived)
         Veyra HUD › After v4 / Situation · After v3 / Person · After v5 / Support Unit · After v3 / Radio Line · After v4 / Clue Icon
-        Handoff · QML patch › 13 frames v1.1 v2
+        Handoff · QML patch › 13 frames v1.2.1
 
 Checked  Veyra v2.2.5 original QML and tests/qml (elapsed time · equal support chips · side padding 14 · width 260–350)
 
@@ -183,7 +183,7 @@ Icons   ''',
  'zh': '''AFTER   本页面（12/11 起为设计基准）· QML：GitHub jeonlegend97/veyra-ko-patch-ui
         Figma EPdtbhmlxZZVtduYJVATX9（2026-12-10，存档）
         Veyra HUD › After v4 / Situation · After v3 / Person · After v5 / Support Unit · After v3 / Radio Line · After v4 / Clue Icon
-        Handoff · QML 补丁 › 13 帧 v1.1 v2
+        Handoff · QML 补丁 › 13 帧 v1.2.1
 
 对照   Veyra v2.2.5 原版 QML 及 tests/qml（经过时间 · 支援标签等宽 · 左右边距 14 · 宽度 260–350）
 
@@ -240,8 +240,8 @@ JS = [
 ]
 
 HEAD = {
- 'en': ('Veyra 2.2.5 · v1.0 / v1.1 v2 police HUD comparison', 'en'),
- 'zh': ('Veyra 2.2.5 · v1.0 / v1.1 v2 警方 HUD 对比', 'zh-Hans'),
+ 'en': ('Veyra 2.2.5 · v1.0 / v1.2.1 police HUD comparison', 'en'),
+ 'zh': ('Veyra 2.2.5 · v1.0 / v1.2.1 警方 HUD 对比', 'zh-Hans'),
 }
 
 def langbar(cur, prefix):
