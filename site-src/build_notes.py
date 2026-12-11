@@ -93,7 +93,7 @@ html = f'''<!DOCTYPE html>
 <nav class="topbar"><div class="wrap"><a class="brand" href="index.html">VEYRA<em>한국어 패치 · 경찰 HUD</em></a><div class="links"><a href="index.html#compare">비교</a><a href="index.html#langs">다국어</a><a href="index.html#changes">변경점</a><a href="index.html#system">컴포넌트</a><a href="index.html#icons">아이콘</a><a href="notes.html" class="on">기록</a></div></div></nav>
 <header class="page"><div class="wrap"><div class="eyebrow">Docs</div><h1>{title}</h1><div class="lead">{lead}</div><nav class="toc">{toc_html}</nav></div></header>
 <main><div class="wrap">{body}</div></main>
-<footer><div class="wrap">원본 프로그램 <a href="https://github.com/liusihang/Veyra-LocalizationPlus">Veyra · liusihang</a> · 한국어 패치 송그릴 (<a href="https://github.com/sogngrylls/GTA6-Veyra-Korean-Patch">GitHub</a> · <a href="https://www.youtube.com/@SongGrylls">YouTube</a>) · HUD 디자인 <a href="https://github.com/jeonlegend97/veyra-ko-patch-ui">전수빈</a><br>이 페이지 원본: site-src/notes.md</div></footer>
+<footer><div class="wrap">원본 프로그램 <a href="https://github.com/liusihang/Veyra-LocalizationPlus">Veyra · liusihang</a> · 한국어 패치 송그릴 (<a href="https://github.com/sogngrylls/GTA6-Veyra-Korean-Patch">GitHub</a> · <a href="https://www.youtube.com/@SongGrylls">YouTube</a>) · HUD 디자인 <a href="https://github.com/jeonlegend97/veyra-ko-patch-ui">Jeonlegend97 (UI/UX Designer)</a><br>이 페이지 원본: site-src/notes.md</div></footer>
 </body></html>'''
 open(OUT, 'w', encoding='utf-8').write(html)
 print('written', os.path.normpath(OUT), len(html) // 1024, 'KB')

@@ -193,13 +193,13 @@ BODY = f'''<body>
 <div class="credits"><h3>만든 사람과 원본</h3><ul>
 <li><span class="role">원본 프로그램</span><span class="who">Veyra · liusihang</span><span class="where"><a href="https://github.com/liusihang/Veyra-LocalizationPlus" target="_blank" rel="noopener">GitHub</a></span><span class="what">HUD 원본 QML, 경찰 무전 인식, 테스트 코드</span></li>
 <li><span class="role">한국어 패치</span><span class="who">송그릴 (SongGrylls)</span><span class="where"><a href="https://github.com/sogngrylls/GTA6-Veyra-Korean-Patch" target="_blank" rel="noopener">GitHub</a> · <a href="https://www.youtube.com/@SongGrylls" target="_blank" rel="noopener">YouTube</a></span><span class="what">자막 번역, HUD 번역 표, 한국어 패치 배포</span></li>
-<li><span class="role">HUD 디자인</span><span class="who">전수빈</span><span class="where"><a href="https://github.com/jeonlegend97/veyra-ko-patch-ui" target="_blank" rel="noopener">GitHub</a></span><span class="what">경찰 상황판 · 무전 · 자막 UI 리디자인, 아이콘</span></li>
+<li><span class="role">HUD 디자인</span><span class="who">Jeonlegend97 (UI/UX Designer)</span><span class="where"><a href="https://github.com/jeonlegend97/veyra-ko-patch-ui" target="_blank" rel="noopener">GitHub</a></span><span class="what">경찰 상황판 · 무전 · 자막 UI 리디자인, 아이콘</span></li>
 <li><span class="role">서체</span><span class="who">SUIT</span><span class="where">SIL Open Font License 1.1</span><span class="what">한국어 HUD와 이 페이지</span></li>
 </ul></div>
 <div class="notes">{pre}{warning}</div>
 </div></section>
 </main>
-<footer><div class="wrap">원본 프로그램 Veyra(liusihang) · 한국어 패치 송그릴 · HUD 디자인 전수빈<br>비공식 팬 패치 작업용 비교 페이지 · 비상업적 사용 · GTA VI 아트워크와 게임 화면의 권리는 Rockstar Games에 있습니다</div></footer>
+<footer><div class="wrap">원본 프로그램 Veyra(liusihang) · 한국어 패치 송그릴 · HUD 디자인 Jeonlegend97 (UI/UX Designer)<br>비공식 팬 패치 작업용 비교 페이지 · 비상업적 사용 · GTA VI 아트워크와 게임 화면의 권리는 Rockstar Games에 있습니다</div></footer>
 <script>'''
 
 s = s[:s.index('<body>')] + BODY + s[s.index('<script>') + len('<script>'):]
