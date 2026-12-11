@@ -47,9 +47,10 @@ tr:last-child td{border-bottom:0}
 .log h3{margin:10px 0 0;font-size:14px;color:var(--mute);grid-row:span 60}
 .lrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 14px;border-radius:10px;background:var(--s1);text-decoration:none;color:#fff}.lrow:hover{background:var(--s2)}
 .lrow b{font-size:14px;font-weight:600}.lrow small{grid-column:2 / 4;color:var(--mute);font-size:12.5px}
+.statuses{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 20px}.statuses button{font:inherit;cursor:pointer;border:0;font-size:13px;padding:7px 14px;border-radius:999px;background:var(--s1);color:var(--mute);display:inline-flex;gap:8px;align-items:center}.statuses button span{font-size:12px;color:var(--faint)}.statuses button.on{background:#fff;color:#000;font-weight:700}.statuses button.on span{color:#555}
 .docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
 .dcard{display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:14px;background:var(--s1);text-decoration:none;color:#fff;border:1px solid transparent}.dcard:hover{border-color:var(--line);background:var(--s2)}
-.dcard i{font-style:normal;font-size:20px;color:#8C74E0}.dcard b{font-size:16px;line-height:1.4}.dcard p{margin:0;color:var(--mute);font-size:13px;flex:1}
+.dcard .row .area{flex:1;min-width:0}.dcard b{font-size:16px;line-height:1.4}.dcard p{margin:0;color:var(--mute);font-size:13px;flex:1}
 /* document page */
 .doc-grid{display:grid;grid-template-columns:minmax(0,760px) 220px;gap:56px;justify-content:center;padding-top:36px}
 .crumbs{display:flex;gap:8px;font-size:13px;color:var(--faint)}.crumbs a{color:var(--mute);text-decoration:none}.crumbs a:hover{color:#fff}

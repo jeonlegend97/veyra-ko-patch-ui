@@ -126,7 +126,7 @@ def note_page(n, notes):
             f'<a class="card" href="{x["slug"]}.html">{type_tag(x["type"])}<b>{esc(x["title"])}</b>{status_pill(x["status"])}</a>' for x in rel) + '</div></section>'
     toc_html = ('<aside class="toc"><b>목차</b>' + ''.join(f'<a href="#{s}">{esc(t)}</a>' for s, t in toc) + '</aside>') if len(toc) > 1 else ''
     main = (f'<main class="doc"><div class="wrap doc-grid"><article>'
-            f'<div class="crumbs"><a href="../notes.html">기록</a><span>›</span><a href="../notes.html#type={n["type"]}">{n["type"]}</a></div>'
+            f'<div class="crumbs"><a href="../notes.html">기록</a><span>›</span><a href="../notes.html#status={COLUMN[n["status"]]}">{COLUMN[n["status"]]}</a></div>'
             f'<h1>{esc(n["title"])}</h1><p class="summary">{esc(n["summary"])}</p><div class="props">{props_html}</div>'
             f'<div class="content">{body}</div>{rel_html}</article>{toc_html}</div></main>')
     return page(n['title'], '../', main)
@@ -137,74 +137,42 @@ def board(notes):
         d['column'] = COLUMN[n['status']]
         d['tone'] = STATUS_TONE[n['status']]
         d['checks'] = [len(re.findall(r'^\s*- \[x\]', n['body'], re.M)), len(re.findall(r'^\s*- \[[ x]\]', n['body'], re.M))]
-    work = [n for n in notes if n['type'] != '결정']
-    counts = {
-        '진행 중': sum(COLUMN[n['status']] == '진행 중' for n in work),
-        '할 일': sum(COLUMN[n['status']] == '할 일' for n in work),
-        '확인 대기': sum(COLUMN[n['status']] == '확인 대기' for n in work),
-        '열린 버그 · 이슈': sum(n['type'] in ('버그', '이슈') and COLUMN[n['status']] != '완료' for n in notes),
-    }
-    stat_key = {'진행 중': 'status=진행 중', '할 일': 'status=할 일', '확인 대기': 'status=확인 대기', '열린 버그 · 이슈': 'open=1'}
-    stats = ''.join(f'<a class="stat" href="#{stat_key[k]}"><b>{v}</b><span>{k}</span></a>' for k, v in counts.items())
-    type_chips = '<button data-type="" class="on">전체</button>' + ''.join(
-        f'<button data-type="{t}"><i style="color:{TYPE_TONE[t]}">{TYPE_ICON[t]}</i>{t}</button>' for t in TYPES)
-    rows = ''.join(
-        f'<tr><td>{type_tag(n["type"])}</td><td><a href="notes/{n["slug"]}.html">{esc(n["title"])}</a><small>{esc(n["summary"])}</small></td>'
-        f'<td>{status_pill(n["status"])}</td><td>{esc(n["area"])}</td><td>{short_date(n["updated"])}</td></tr>'
-        for n in sorted(notes, key=lambda n: n['updated'], reverse=True))
+    count = {c: sum(COLUMN[n['status']] == c for n in notes) for c in COLUMNS}
+    chips = f'<button data-status="" class="on">전체<span>{len(notes)}</span></button>' + ''.join(
+        f'<button data-status="{c}">{c}<span>{count[c]}</span></button>' for c in COLUMNS)
+    # no-JS fallback: every card, newest first
+    cards = ''.join(
+        f'<a class="dcard" href="notes/{n["slug"]}.html"><div class="row">{type_tag(n["type"])}{status_pill(n["status"])}</div>'
+        f'<b>{esc(n["title"])}</b><p>{esc(n["summary"])}</p><div class="row"><small class="area">{esc(n["area"])}</small><small>{short_date(n["updated"])}</small></div></a>'
+        for n in sorted(notes, key=lambda n: (n['updated'], n['date']), reverse=True))
     body = f'''<header class="page"><div class="wrap">
 <div class="eyebrow">Work log</div><h1>작업 기록</h1>
-<p class="lead">진행 중인 작업, 버그와 이슈, 개선, 결정, 문서를 한곳에서 봅니다. 항목을 누르면 문서로 열립니다.</p>
-<div class="stats">{stats}</div></div></header>
+<p class="lead">작업, 버그와 이슈, 개선, 결정, 문서를 한곳에 모았습니다. 카드를 누르면 문서로 열립니다.</p></div></header>
 <main class="board"><div class="wrap">
-<div class="bar"><div class="views" role="tablist"><button data-view="board" class="on">보드</button><button data-view="table">표</button><button data-view="log">로그</button><button data-view="docs">문서</button></div>
-<input id="q" type="search" placeholder="검색 (제목 · 내용 · 영역)" aria-label="기록 검색"></div>
-<div class="types">{type_chips}</div>
-<div id="out"><div class="table"><table><thead><tr><th>유형</th><th>제목</th><th>상태</th><th>영역</th><th>수정</th></tr></thead><tbody>{rows}</tbody></table></div></div>
+<div class="statuses" role="tablist" aria-label="진행 상태">{chips}</div>
+<div id="out" class="docs">{cards}</div>
 </div></main>'''
     js = '''<script>
 const N=__DATA__;
-const ICON=__ICON__,TONE=__TONE__,COLS=__COLS__;
+const ICON=__ICON__,TONE=__TONE__;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tag=t=>`<span class="type" style="--t:${TONE[t]}"><i>${ICON[t]}</i>${t}</span>`;
 const pill=n=>`<span class="status s-${n.tone}">${n.status}</span>`;
 const sd=d=>d.slice(5).replace('-','/');
 const prog=n=>n.checks[1]?`<span class="prog"><i style="width:${Math.round(n.checks[0]/n.checks[1]*100)}%"></i></span><small class="pc">${n.checks[0]}/${n.checks[1]}</small>`:'';
-let st={view:'board',type:'',status:'',open:'',q:''};
-function readHash(){const h=new URLSearchParams(location.hash.slice(1));for(const k of ['view','type','status','open','q'])st[k]=h.get(k)||(k==='view'?'board':'');}
-function writeHash(){const h=new URLSearchParams();for(const[k,v]of Object.entries(st))if(v&&!(k==='view'&&v==='board'))h.set(k,v);history.replaceState(null,'','#'+h.toString());}
-function pick(){const q=st.q.toLowerCase();return N.filter(n=>(!st.type||n.type===st.type)&&(!st.status||n.column===st.status)&&(!st.open||(['버그','이슈'].includes(n.type)&&n.column!=='완료'))&&(!q||(n.title+' '+n.summary+' '+n.area).toLowerCase().includes(q)));}
-const link=n=>`notes/${n.slug}.html`;
-function card(n){return `<a class="kcard" href="${link(n)}"><div class="row">${tag(n.type)}<small>${sd(n.updated)}</small></div><b>${esc(n.title)}</b><p>${esc(n.summary)}</p><div class="row">${n.area?`<small class="area">${esc(n.area)}</small>`:'<span></span>'}${prog(n)}</div></a>`;}
+let status='';
 function render(){
- document.querySelectorAll('.views button').forEach(b=>b.classList.toggle('on',b.dataset.view===st.view));
- document.querySelectorAll('.types button').forEach(b=>b.classList.toggle('on',b.dataset.type===st.type));
- document.getElementById('q').value=st.q;
- let list=pick(),out='';
- const filt=(st.status||st.open)?`<div class="filt">${st.open?'열린 버그 · 이슈':st.status} <button data-clear aria-label="필터 지우기">×</button></div>`:'';
- if(st.view==='board'){
-  const items=st.type?list:list.filter(n=>n.type!=='결정');
-  out=`<div class="kanban">${COLS.map(c=>{const it=items.filter(n=>n.column===c).sort((a,b)=>b.updated.localeCompare(a.updated));return `<section class="col"><h3>${c}<span>${it.length}</span></h3>${it.map(card).join('')||'<p class="empty">없음</p>'}</section>`}).join('')}</div>`;
- }else if(st.view==='table'){
-  out=`<div class="table"><table><thead><tr><th>유형</th><th>제목</th><th>상태</th><th>영역</th><th>수정</th></tr></thead><tbody>${list.sort((a,b)=>b.updated.localeCompare(a.updated)).map(n=>`<tr><td>${tag(n.type)}</td><td><a href="${link(n)}">${esc(n.title)}</a><small>${esc(n.summary)}</small></td><td>${pill(n)}</td><td>${esc(n.area)}</td><td>${sd(n.updated)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">없음</td></tr>'}</tbody></table></div>`;
- }else if(st.view==='log'){
-  const days=[...new Set(list.map(n=>n.date))].sort().reverse();
-  out=`<div class="log">${days.map(d=>`<section><h3>${sd(d)}</h3>${list.filter(n=>n.date===d).map(n=>`<a class="lrow" href="${link(n)}">${tag(n.type)}<b>${esc(n.title)}</b>${pill(n)}<small>${esc(n.summary)}</small></a>`).join('')}</section>`).join('')||'<p class="empty">없음</p>'}</div>`;
- }else{
-  const docs=list.filter(n=>n.type==='문서');
-  out=`<div class="docs">${docs.map(n=>`<a class="dcard" href="${link(n)}"><i>▤</i><b>${esc(n.title)}</b><p>${esc(n.summary)}</p><div class="row">${pill(n)}<small>${sd(n.updated)}</small></div></a>`).join('')||'<p class="empty">없음</p>'}</div>`;
- }
- document.getElementById('out').innerHTML=filt+out;writeHash();
+ document.querySelectorAll('.statuses button').forEach(b=>{const on=b.dataset.status===status;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+ const list=N.filter(n=>!status||n.column===status).sort((a,b)=>(b.updated+b.date).localeCompare(a.updated+a.date));
+ document.getElementById('out').innerHTML=list.map(n=>`<a class="dcard" href="notes/${n.slug}.html"><div class="row">${tag(n.type)}${pill(n)}</div><b>${esc(n.title)}</b><p>${esc(n.summary)}</p><div class="row"><small class="area">${esc(n.area)}</small>${prog(n)}<small>${sd(n.updated)}</small></div></a>`).join('')||'<p class="empty">없음</p>';
+ history.replaceState(null,'',status?'#status='+encodeURIComponent(status):location.pathname);
 }
-document.querySelector('.views').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.view=b.dataset.view;render();}});
-document.querySelector('.types').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.type=b.dataset.type;render();}});
-document.getElementById('out').addEventListener('click',e=>{if(e.target.matches('[data-clear]')){st.status='';st.open='';render();}});
-document.getElementById('q').addEventListener('input',e=>{st.q=e.target.value;render();});
-window.addEventListener('hashchange',()=>{readHash();render();});
-readHash();render();
+document.querySelector('.statuses').addEventListener('click',e=>{const b=e.target.closest('button');if(b){status=b.dataset.status;render();}});
+status=new URLSearchParams(location.hash.slice(1)).get('status')||'';
+render();
 </script>'''
     js = (js.replace('__DATA__', json.dumps(data, ensure_ascii=False)).replace('__ICON__', json.dumps(TYPE_ICON, ensure_ascii=False))
-            .replace('__TONE__', json.dumps(TYPE_TONE)).replace('__COLS__', json.dumps(COLUMNS, ensure_ascii=False)))
+            .replace('__TONE__', json.dumps(TYPE_TONE)))
     return page('작업 기록', '', body, js)
 
 CSS = open(os.path.join(HERE, 'notes.css'), encoding='utf-8').read() if os.path.exists(os.path.join(HERE, 'notes.css')) else ''
