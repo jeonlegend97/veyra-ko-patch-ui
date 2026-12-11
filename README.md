@@ -12,6 +12,13 @@ GameSub/ui/
                               + 지원 단계 라벨용 흰색 아이콘 6종(stage-*-glyph.svg)
 ```
 
+## 디자인 기준 · 작업 기록 (12/11부터)
+
+- 디자인 수정과 시연은 GitHub Pages 사이트에서 합니다: https://jeonlegend97.github.io/veyra-ko-patch-ui/ (Figma는 보관용)
+- 결정 사항·핸드오프·남은 일: https://jeonlegend97.github.io/veyra-ko-patch-ui/notes.html (원본 `site-src/notes.md`)
+- 사이트 원본은 `site-src/`에 있습니다. `python3 site-src/build.py` → `docs/index.html`, `python3 site-src/build_notes.py` → `docs/notes.html`
+  (필요: `pip install markdown fonttools brotli pillow`)
+
 ## 버전
 
 - **v1.1** (배포 완료): `GTA6_Veyra_2.2.5_Korean_v1.1 UI수정버전.zip`의 UI 파일. 커밋 `v1.1 배포본 UI 파일 반영`.
