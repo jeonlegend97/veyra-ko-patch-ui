@@ -100,7 +100,8 @@ s = s.replace('<h2>v1.1 배포 ZIP SVG 원본 (20종)</h2><div class="svg-refere
 s = re.sub(r'<pre id="sourceMeta">.*?</pre>', '''<pre id="sourceMeta">BEFORE  v1.0: GTA6_Veyra_2.2.5_Korean_v1.0.zip › GameSub/ui/PoliceChannelOverlay.qml
         SHA-256 febb34476111cec92751996863eca2ac5ee699842ca8d73947fef0671a2f1876
 
-AFTER   Figma EPdtbhmlxZZVtduYJVATX9 (2026-12-10)
+AFTER   이 페이지 (12/11부터 디자인 기준) · QML: GitHub jeonlegend97/veyra-ko-patch-ui
+        Figma EPdtbhmlxZZVtduYJVATX9 (2026-12-10, 보관본)
         Veyra HUD › After v4 / Situation · After v3 / Person · After v5 / Support Unit · After v3 / Radio Line · After v4 / Clue Icon
         Handoff · QML 패치 › 13장 v1.1
 
@@ -232,7 +233,7 @@ s = s.replace('</title>','</title><meta name="claude:search" content="GTA6 Veyra
 # v1.1 v2: this release is the UI-only revision of the deployed v1.1.
 for a, b in [('v1.0 / v1.1 경찰 HUD 비교', 'v1.0 / v1.1 v2 경찰 HUD 비교'), ('v1.1 시안으로', 'v1.1 v2 시안으로'),
              ('v1.1 배포 예정', 'v1.1 v2'), ('<th>v1.1</th>', '<th>v1.1 v2</th>'), ('13장 v1.1', '13장 v1.1 v2'),
-             ('Figma v1.1 사양의 재현이며 아직 QML로 구현되지 않았습니다.', 'Figma v1.1 v2 사양의 재현입니다.'),
+             ('Figma v1.1 사양의 재현이며 아직 QML로 구현되지 않았습니다.', '이 페이지가 디자인 기준이며, 같은 값을 QML에 반영합니다.'),
              ('QML에서는 55% 단색으로 대체될 수 있습니다.', 'QML에서는 60% 단색으로 대체합니다.'),
              ('data-ver="new" class="on">v1.1</button>', 'data-ver="new" class="on">v1.1 v2</button>')]:
     s = s.replace(a, b)

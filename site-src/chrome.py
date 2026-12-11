@@ -102,6 +102,7 @@ details.legacy summary{cursor:pointer;color:#ddd;font-size:14px}
 /* notes */
 .notes{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px}
 #sourceMeta{background:var(--s1);border:0;border-radius:16px;padding:22px;margin:0;color:#b9b9be;max-height:none;font-size:11.5px}
+.credits{background:var(--s1);border-radius:16px;padding:22px;margin-bottom:12px}.credits h3{margin:0 0 12px;font-size:15px}.credits ul{list-style:none;margin:0;padding:0}.credits li{display:grid;grid-template-columns:120px minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.6fr);gap:16px;padding:12px 0;border-top:1px solid var(--line);font-size:14px;align-items:baseline}.credits li:first-child{border-top:0}.credits .role{color:var(--mute);font-size:13px}.credits .who{font-weight:600}.credits .what{color:#c9c9ce;font-size:13px}.credits a{color:#ff8fa0}@media(max-width:900px){.credits li{grid-template-columns:minmax(0,1fr);gap:2px}}
 .warning{margin:0;background:var(--s1);border:0;border-radius:16px;padding:22px;color:#c9c2b4;font-size:13px}
 footer{color:var(--faint);font-size:12px;padding:40px 0 60px}
 #sourceMeta{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -189,10 +190,16 @@ BODY = f'''<body>
 </div></section>
 <section id="notes" class="sec"><div class="wrap">
 <div class="sec-head"><div><p class="eyebrow">Sources</p><h2>출처와 한계</h2></div></div>
+<div class="credits"><h3>만든 사람과 원본</h3><ul>
+<li><span class="role">원본 프로그램</span><span class="who">Veyra · liusihang</span><span class="where"><a href="https://github.com/liusihang/Veyra-LocalizationPlus" target="_blank" rel="noopener">GitHub</a></span><span class="what">HUD 원본 QML, 경찰 무전 인식, 테스트 코드</span></li>
+<li><span class="role">한국어 패치</span><span class="who">송그릴 (SongGrylls)</span><span class="where"><a href="https://github.com/sogngrylls/GTA6-Veyra-Korean-Patch" target="_blank" rel="noopener">GitHub</a> · <a href="https://www.youtube.com/@SongGrylls" target="_blank" rel="noopener">YouTube</a></span><span class="what">자막 번역, HUD 번역 표, 한국어 패치 배포</span></li>
+<li><span class="role">HUD 디자인</span><span class="who">전수빈</span><span class="where"><a href="https://github.com/jeonlegend97/veyra-ko-patch-ui" target="_blank" rel="noopener">GitHub</a></span><span class="what">경찰 상황판 · 무전 · 자막 UI 리디자인, 아이콘</span></li>
+<li><span class="role">서체</span><span class="who">SUIT</span><span class="where">SIL Open Font License 1.1</span><span class="what">한국어 HUD와 이 페이지</span></li>
+</ul></div>
 <div class="notes">{pre}{warning}</div>
 </div></section>
 </main>
-<footer><div class="wrap">비공식 팬 패치 작업용 비교 페이지 · 비상업적 사용 · GTA VI 아트워크와 게임 화면의 권리는 Rockstar Games에 있습니다</div></footer>
+<footer><div class="wrap">원본 프로그램 Veyra(liusihang) · 한국어 패치 송그릴 · HUD 디자인 전수빈<br>비공식 팬 패치 작업용 비교 페이지 · 비상업적 사용 · GTA VI 아트워크와 게임 화면의 권리는 Rockstar Games에 있습니다</div></footer>
 <script>'''
 
 s = s[:s.index('<body>')] + BODY + s[s.index('<script>') + len('<script>'):]
