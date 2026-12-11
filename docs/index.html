@@ -39,6 +39,14 @@
 .tick.center{text-align:center}
 .c-radio{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .br .c-radio{align-items:flex-end;order:-1}
+.c-col{display:flex;flex-direction:column;gap:8px;width:max-content}
+.c-col>.c-status{width:auto}
+/* Support notice (QML policeSupportNoticeFrame): flat plate, the filled label the support row will hold, a draining bar in the stage tone. */
+.c-notice{position:relative;display:flex;align-items:center;gap:8px;box-sizing:border-box;min-width:260px;max-width:350px;padding:6px 14px;background:rgba(5,8,10,.60);color:#fff;overflow:hidden}
+.c-notice .c-chip{font-size:14px;font-weight:500;color:#fff}
+.c-notice .c-chip img{width:16px;height:16px}
+.c-notice .c-nside{margin-left:auto;font-size:12px;color:rgba(255,255,255,.62)}
+.c-notice .c-nbar{position:absolute;left:0;bottom:0;height:2px;width:62%;opacity:.85}
 .c-plate{display:flex;align-items:flex-start;gap:5px;padding:4px 8px;box-sizing:border-box;min-width:350px;max-width:500px;background:rgba(5,8,10,.60)}
 .c-plate.old{opacity:.5}
 .c-plate img{width:16px;height:16px;flex:none;margin-top:2px}
@@ -441,6 +449,12 @@ function compactStatus(scene,air){
  // Width follows the Veyra formula: content + 14 each side, 260–350 (CSS max-content).
  return `<div class="c-status status">${head}${rows.join('')}${unitHtml}</div>`;
 }
+function compactNotice(scene,air){
+ // Newest support event, shown above the radio until it moves into the support row.
+ if(!(scene.air&&air)) return '';
+ const k=STAGE[$('airPhase').value];
+ return `<div class="c-notice"><span class="c-chip" style="border-color:${TONE[k]};background:${TONE[k]}"><img src="${FIG['g:'+k]}" alt=""><span>${esc(air[1])}</span></span><span class="c-nside">지원</span><i class="c-nbar" style="background:${TONE[k]}"></i></div>`;
+}
 function compactRadio(sceneLines,multi,english){
  const icon={dispatcher:'speaker-dispatcher',officer:'speaker-officer',air_dispatch:'speaker-air',other:'speaker-radio'};
  const tone={dispatcher:'#E9E0C6',officer:'#91B6DF',air_dispatch:'#9FB2FF',other:'#BEC4CA'};
@@ -489,7 +503,7 @@ function render(){
  ['officer','경찰관','#91B6DF',scene.armed?'무장 용의자가 빨간색 스포츠카를 운전 중이다.':'현장으로 이동 중이다.','Suspect status update.'],
  lines[0]]:scene.armed?[['officer','경찰관','#91B6DF','용의자가 무장하고 있다.','Suspect is armed.'],lines[0],lines[1]]:lines;
  let radio=(multi?sceneLines:sceneLines.slice(0,1)).map(([key,name,ink,ko,en])=>{let tw=Math.max(measure(ko,16),english?measure(en,14,newer?400:500,'"Roboto Condensed",sans-serif'):0),rw=Math.ceil(Math.min(500,Math.max(300,tw+reserve+34)));return `<div class="plate" style="width:${rw}px;--ink:${ink}"><div class="rail"></div><div class="badgecol" style="width:${reserve}px"><span class="badge">${icon(key,12,1.2)}${esc(name)}</span></div><div class="body"><div class="line">${esc(ko)}</div>${english?`<div class="en">${esc(en)}</div>`:''}</div></div>`}).join('');
- const useCapture=newer&&capture;if(useCapture){status=compactStatus(scene,air);radio=compactRadio(sceneLines,multi,english);}st.innerHTML=`<div class="stack ${br?'br':''}">${status}${$('radioVisible').checked?`<div class="${useCapture?'c-radio':'radio'}">${radio}</div>`:''}</div>${gameSub(newer)}`;
+ const useCapture=newer&&capture;if(useCapture){status=`<div class="c-col">${compactStatus(scene,air)}${compactNotice(scene,air)}</div>`;radio=compactRadio(sceneLines,multi,english);}st.innerHTML=`<div class="stack ${br?'br':''}">${status}${$('radioVisible').checked?`<div class="${useCapture?'c-radio':'radio'}">${radio}</div>`:''}</div>${gameSub(newer)}`;
  const v=st.parentNode,stack=st.firstElementChild;if(full){const scale=v.clientWidth/1920;v.style.height=(1080*scale)+'px';st.style.transform=`scale(${scale})`;v.querySelector('.mini').style.display='block';v.querySelector('.mini').textContent='1920 × 1080 · 축소 표시';}else{v.style.height='';const scale=Math.min((v.clientWidth-32)/Math.max(500,stack.offsetWidth),(v.clientHeight-32)/Math.max(220,stack.offsetHeight),1.8);const ox=br?v.clientWidth-16-(1920-32)*scale:16-32*scale,oy=br?v.clientHeight-16-(1080-132)*scale:16-140*scale;st.style.transform=`translate(${ox}px,${oy}px) scale(${scale})`;v.querySelector('.mini').style.display='none';}
  paintIcons(st);if(newer){fitStretch(st);}const box=st.querySelector('.status'),rect=box.querySelector('.outline rect');if(rect){rect.setAttribute('width',box.offsetWidth-2);rect.setAttribute('height',box.offsetHeight-2);}
  });

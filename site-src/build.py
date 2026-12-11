@@ -50,6 +50,14 @@ NEW_CSS = r'''
 .tick.center{text-align:center}
 .c-radio{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .br .c-radio{align-items:flex-end;order:-1}
+.c-col{display:flex;flex-direction:column;gap:8px;width:max-content}
+.c-col>.c-status{width:auto}
+/* Support notice (QML policeSupportNoticeFrame): flat plate, the filled label the support row will hold, a draining bar in the stage tone. */
+.c-notice{position:relative;display:flex;align-items:center;gap:8px;box-sizing:border-box;min-width:260px;max-width:350px;padding:6px 14px;background:rgba(5,8,10,.60);color:#fff;overflow:hidden}
+.c-notice .c-chip{font-size:14px;font-weight:500;color:#fff}
+.c-notice .c-chip img{width:16px;height:16px}
+.c-notice .c-nside{margin-left:auto;font-size:12px;color:rgba(255,255,255,.62)}
+.c-notice .c-nbar{position:absolute;left:0;bottom:0;height:2px;width:62%;opacity:.85}
 .c-plate{display:flex;align-items:flex-start;gap:5px;padding:4px 8px;box-sizing:border-box;min-width:350px;max-width:500px;background:rgba(5,8,10,.60)}
 .c-plate.old{opacity:.5}
 .c-plate img{width:16px;height:16px;flex:none;margin-top:2px}
@@ -180,6 +188,12 @@ function compactStatus(scene,air){
  // Width follows the Veyra formula: content + 14 each side, 260–350 (CSS max-content).
  return `<div class="c-status status">${head}${rows.join('')}${unitHtml}</div>`;
 }
+function compactNotice(scene,air){
+ // Newest support event, shown above the radio until it moves into the support row.
+ if(!(scene.air&&air)) return '';
+ const k=STAGE[$('airPhase').value];
+ return `<div class="c-notice"><span class="c-chip" style="border-color:${TONE[k]};background:${TONE[k]}"><img src="${FIG['g:'+k]}" alt=""><span>${esc(air[1])}</span></span><span class="c-nside">지원</span><i class="c-nbar" style="background:${TONE[k]}"></i></div>`;
+}
 function compactRadio(sceneLines,multi,english){
  const icon={dispatcher:'speaker-dispatcher',officer:'speaker-officer',air_dispatch:'speaker-air',other:'speaker-radio'};
  const tone={dispatcher:'#E9E0C6',officer:'#91B6DF',air_dispatch:'#9FB2FF',other:'#BEC4CA'};
@@ -195,7 +209,7 @@ function startTickers(scope){for(const t of scope.querySelectorAll('.tick')){con
 '''
 s = cut(s, 'const captureIcons=', 'function render(){', AFTER_JS)
 s = s.replace('if(useCapture){status=captureStatus(scene,air);radio=captureRadio(sceneLines,multi,english);}',
-              'if(useCapture){status=compactStatus(scene,air);radio=compactRadio(sceneLines,multi,english);}')
+              'if(useCapture){status=`<div class="c-col">${compactStatus(scene,air)}${compactNotice(scene,air)}</div>`;radio=compactRadio(sceneLines,multi,english);}')
 s = s.replace("<div class=\"radio ${useCapture?'capture-radio':''}\">${radio}</div>",
               "<div class=\"${useCapture?'c-radio':'radio'}\">${radio}</div>")
 s = s.replace("paintIcons(st);const box=st.querySelector('.status')",

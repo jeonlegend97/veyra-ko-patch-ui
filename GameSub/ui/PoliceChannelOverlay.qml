@@ -23610,7 +23610,8 @@ Item {
         (status && status.deploymentPlans || []).filter(item => item && inputFact(item)
             && ageSec(item.updatedAt) <= root.deploymentDurationSec && item.stage !== "reported")
             .map(item => Object.assign({},item,{noticeOnly:true})))
-    property bool supportNoticeEnabled: false
+    // 12/11: the notice is back (as in the upstream PR) in the v1.1 v2 style.
+    property bool supportNoticeEnabled: true
     property var settledDeployments: []
     property var retainedDeploymentItems: []
     property var supportQueue: []
@@ -24859,7 +24860,8 @@ Item {
                         width: root.revealWidth(majorEventWrapper.width,majorEventCard.revealProgress)
                         height: root.revealHeight(nominalHeight,majorEventCard.revealProgress)
                         radius: root.radiusPanel
-                        color: isCritical ? root.cDangerBg : isRadioReport ? root.cPlateBg : root.cWarnBg
+                        // v1.1 v2: one flat plate for every notice; the stage lives in the label colour.
+                        color: root.cPlateBg
                         border.width: 0
                         border.color: isCritical ? root.wantedRed : isRadioReport ? root.cPlateStroke : root.cPlateStroke
                         clip: true
@@ -24868,40 +24870,58 @@ Item {
                             id: majorRow
                             anchors.left: parent.left
                             anchors.verticalCenter: parent.verticalCenter
-                            anchors.leftMargin: 10
-                            width: Math.max(0,majorEventWrapper.width-20)
-                            spacing: 7
+                            anchors.leftMargin: root.statusHorizontalPadding
+                            width: Math.max(0,majorEventWrapper.width-2*root.statusHorizontalPadding)
+                            spacing: 8
 
-                            HudText {
-                                text: majorPresence.content ? root.stageGlyph(majorPresence.content.stage,majorPresence.content.unit,majorPresence.content.direction) : ""
-                                color: majorEventCard.isCritical ? root.wantedRed : root.cInkSecondary
-                                font.pixelSize: root.pxBody
+                            // The notice shows the same filled label the support row will hold.
+                            Rectangle {
+                                objectName: "policeSupportNoticeLabel"
+                                Layout.alignment: Qt.AlignVCenter
+                                Layout.maximumWidth: majorRow.width
+                                implicitWidth: Math.ceil(noticeLabel.implicitWidth) + 31
+                                implicitHeight: root.supportChipHeight
+                                radius: 3
+                                color: majorPresence.content ? root.stageTone(majorPresence.content.stage,majorPresence.content.unit,majorPresence.content.direction) : "transparent"
+                                RowLayout {
+                                    anchors.centerIn: parent
+                                    width: Math.min(parent.width-10, Math.ceil(noticeLabel.implicitWidth)+21)
+                                    spacing: 4
+                                    ClueIcon {
+                                        Layout.alignment: Qt.AlignVCenter
+                                        Layout.preferredWidth: root.clueIconSize
+                                        Layout.preferredHeight: root.clueIconSize
+                                        name: majorPresence.content ? root.stageIconName(majorPresence.content.stage,majorPresence.content.unit,majorPresence.content.direction) + "-glyph" : "stage-pending-glyph"
+                                    }
+                                    HudText {
+                                        id: noticeLabel
+                                        Layout.alignment: Qt.AlignVCenter
+                                        Layout.fillWidth: true
+                                        Layout.minimumWidth: 0
+                                        text: majorPresence.content ? root.stageLabel(majorPresence.content) : ""
+                                        color: "#FFFFFF"
+                                        font.pixelSize: root.pxBody
+                                        elide: Text.ElideRight
+                                    }
+                                }
                             }
-
-                            HudText {
-                                Layout.fillWidth: true
-                                text: majorPresence.content ? root.stageLabel(majorPresence.content) : ""
-                                horizontalAlignment: Text.AlignHCenter
-                                color: root.cInkPrimary
-                                font.pixelSize: root.pxBody
-                                elide: Text.ElideRight
-                            }
+                            Item { Layout.fillWidth: true }
 
                             HudText {
                                 visible: true
                                 text: majorPresence.content && root.isRoadblockUnit(majorPresence.content.unit) ? "도로 차단" : "지원"
-                                color: majorEventCard.isCritical ? root.cInkSecondary : root.cInkSecondary
+                                color: root.cInkSecondary
                                 font.pixelSize: Math.max(11, root.pxMeta - 1)
                             }
                         }
 
-                        // Calm draining bar (visual cue that this alert is temporary, zero flash)
+                        // Calm draining bar in the stage tone (this alert is temporary, zero flash)
                         Rectangle {
                             anchors.left: parent.left
                             anchors.bottom: parent.bottom
                             height: 2
                             width: parent.width * majorEventCard.remainFrac
-                            color: majorEventCard.isCritical ? root.wantedRed : root.cInkSecondary
+                            color: majorPresence.content ? root.stageTone(majorPresence.content.stage,majorPresence.content.unit,majorPresence.content.direction) : root.cInkSecondary
                             opacity: 0.85
                         }
                     }
