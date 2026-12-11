@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>작업 기준 · 방식 · Veyra 경찰 HUD 기록</title><link rel="stylesheet" href="../notes/notes.css"></head>
+<body><nav class="topbar"><div class="wrap"><a class="brand" href="../index.html">VEYRA<em>한국어 패치 · 경찰 HUD</em></a><div class="links"><a href="../index.html#compare">비교</a><a href="../index.html#changes">변경점</a><a href="../index.html#system">컴포넌트</a><a href="../notes.html" class="on">기록</a></div></div></nav><main class="doc"><div class="wrap doc-grid"><article><div class="crumbs"><a href="../notes.html">기록</a><span>›</span><a href="../notes.html#type=문서">문서</a></div><h1>작업 기준 · 방식</h1><p class="summary">지금 기준(디자인·번역·크기), 역할 분담, 사이트 빌드 방법, 번역 표를 건드리지 않는 원칙</p><div class="props"><div class="prop"><span class="k">유형</span><span class="v"><span class="type" style="--t:#8C74E0"><i>▤</i>문서</span></span></div><div class="prop"><span class="k">상태</span><span class="v"><span class="status s-doing">진행 중</span></span></div><div class="prop"><span class="k">영역</span><span class="v">전체</span></div><div class="prop"><span class="k">작성</span><span class="v">12/11</span></div></div><div class="content"><h2 id="h1">지금 기준</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>항목</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>디자인 기준</td>
+<td>이 사이트(HTML 비교 페이지) → QML. Figma는 12/11부터 보관용</td>
+</tr>
+<tr>
+<td>UI 파일</td>
+<td>GitHub <code>GameSub/ui/PoliceChannelOverlay.qml</code> (main)</td>
+</tr>
+<tr>
+<td>번역 기준</td>
+<td>송그릴 님 한국어 패치 v1.2 (자막 DB + QML 안의 HUD 번역 표)</td>
+</tr>
+<tr>
+<td>글자 크기</td>
+<td>제목 16 · 무전 15 · 본문 14 · 라벨/경과 시간/무전 원문 13</td>
+</tr>
+<tr>
+<td>상황판 폭</td>
+<td>내용 기준 260–350</td>
+</tr>
+<tr>
+<td>사이트 언어</td>
+<td>한국어(기본) · English · 中文</td>
+</tr>
+<tr>
+<td>업스트림</td>
+<td>liusihang/Veyra-LocalizationPlus PR #4 (리뷰 대기)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="h2">역할 분담</h2>
+<ul>
+<li><strong>Jeonlegend97 (UI/UX Designer):</strong> QML · 아이콘 · 서체. 업스트림에는 UI만 PR로 올립니다.</li>
+<li><strong>송그릴 (SongGrylls):</strong> 자막 번역 파일과 HUD 번역 표. 번역 저장소(GTAVI-LocalizationPlus-Translations)에 직접 올립니다.</li>
+<li>번역 표("载具", "树林" 등)는 UI 작업에서 건드리지 않습니다. Jeonlegend97 쪽 번역이 최신본이 아니기 때문입니다.</li>
+</ul>
+<h2 id="h3">번역과 UI 파일이 섞여 있는 문제</h2>
+<p><code>PoliceChannelOverlay.qml</code> 하나에 디자인(UI)과 HUD 번역 표가 같이 들어 있습니다. 그래서 송그릴 님이 번역 표를 바꾸면 UI 파일과 합쳐야 합니다.</p>
+<ul>
+<li>송그릴 님이 GitHub 최신 파일 위에서 번역 표를 고치면 합칠 일이 줄어듭니다.</li>
+<li>근본 해결: PR #4가 합쳐지고 HUD 라벨을 언어별 번역 파일로 분리하는 제안이 받아들여지면, 두 사람이 원 제작자 저장소를 기준으로 서로 다른 파일만 고치게 됩니다. → <a href="localisable-labels.html">HUD 라벨 언어별 분리</a></li>
+</ul>
+<h2 id="h4">작업 순서</h2>
+<ol>
+<li>디자인 수정은 이 사이트에서 먼저 합니다.</li>
+<li>확인되면 같은 값을 QML에 반영하고 테스트합니다.</li>
+<li>GitHub에 올리고 이 기록에 남깁니다.</li>
+</ol>
+<h2 id="h5">사이트 빌드</h2>
+<ul>
+<li>원본: 저장소의 <code>site-src/</code></li>
+<li><code>python3 site-src/build.py</code> → 비교 페이지 <code>docs/index.html</code></li>
+<li><code>python3 site-src/i18n.py</code> → 영어·중국어 페이지 <code>docs/en/</code>, <code>docs/zh/</code> (번역이 빠지면 빌드가 멈춤)</li>
+<li><code>python3 site-src/build_notes.py</code> → 이 기록 (<code>docs/notes.html</code>, <code>docs/notes/*.html</code>)</li>
+<li>기록 원본: <code>site-src/notes/*.md</code> — 글 하나가 파일 하나이고, 맨 위에 유형·상태·영역·날짜를 적습니다.</li>
+</ul></div><section class="related"><h3>연결된 기록</h3><div class="cards"><a class="card" href="dec-roles.html"><span class="type" style="--t:#9B9BA1"><i>◆</i>결정</span><b>역할 분담: UI는 Jeonlegend97, 번역은 송그릴</b><span class="status s-done">적용</span></a><a class="card" href="handoff-songgrylls.html"><span class="type" style="--t:#8C74E0"><i>▤</i>문서</span><b>핸드오프: 송그릴 님 (번역 · 배포)</b><span class="status s-doing">진행 중</span></a><a class="card" href="localisable-labels.html"><span class="type" style="--t:#6FA8FF"><i>↑</i>개선</span><b>HUD 라벨 언어별 번역 파일로 분리 (제안)</b><span class="status s-wait">대기</span></a><a class="card" href="site-design-source.html"><span class="type" style="--t:#6FA8FF"><i>↑</i>개선</span><b>사이트를 디자인 기준으로 (Figma 보관)</b><span class="status s-done">완료</span></a><a class="card" href="untranslated-terms.html"><span class="type" style="--t:#FF9A3C"><i>!</i>이슈</span><b>미번역 단어와 주인공 이름 표기</b><span class="status s-wait">대기</span></a></div></section></article><aside class="toc"><b>목차</b><a href="#h1">지금 기준</a><a href="#h2">역할 분담</a><a href="#h3">번역과 UI 파일이 섞여 있는 문제</a><a href="#h4">작업 순서</a><a href="#h5">사이트 빌드</a></aside></div></main><footer><div class="wrap">원본 프로그램 <a href="https://github.com/liusihang/Veyra-LocalizationPlus">Veyra · liusihang</a> · 한국어 패치 송그릴 (<a href="https://github.com/sogngrylls/GTA6-Veyra-Korean-Patch">GitHub</a> · <a href="https://www.youtube.com/@SongGrylls">YouTube</a>) · HUD 디자인 <a href="https://github.com/jeonlegend97/veyra-ko-patch-ui">Jeonlegend97 (UI/UX Designer)</a><br>기록 원본: site-src/notes/</div></footer></body></html>

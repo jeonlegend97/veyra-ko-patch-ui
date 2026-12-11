@@ -15,8 +15,8 @@ GameSub/ui/
 ## 디자인 기준 · 작업 기록 (12/11부터)
 
 - 디자인 수정과 시연은 GitHub Pages 사이트에서 합니다: https://jeonlegend97.github.io/veyra-ko-patch-ui/ (Figma는 보관용)
-- 결정 사항·핸드오프·남은 일: https://jeonlegend97.github.io/veyra-ko-patch-ui/notes.html (원본 `site-src/notes.md`)
-- 사이트 원본은 `site-src/`에 있습니다. `python3 site-src/build.py` → `docs/index.html`, `python3 site-src/i18n.py` → `docs/en/`, `docs/zh/`, `python3 site-src/build_notes.py` → `docs/notes.html`
+- 작업 기록(보드 · 표 · 로그 · 문서): https://jeonlegend97.github.io/veyra-ko-patch-ui/notes.html — 작업, 버그, 이슈, 개선, 결정, 문서(핸드오프 · 제안서). 원본은 `site-src/notes/`의 글 하나당 파일 하나
+- 사이트 원본은 `site-src/`에 있습니다. `python3 site-src/build.py` → `docs/index.html`, `python3 site-src/i18n.py` → `docs/en/`, `docs/zh/`, `python3 site-src/build_notes.py` → `docs/notes.html`, `docs/notes/*.html`
 - 사이트 언어: 한국어(기본) · English (`/en/`) · 中文 (`/zh/`)
   (필요: `pip install markdown fonttools brotli pillow`)
 

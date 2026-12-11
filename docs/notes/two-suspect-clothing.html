@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>용의자 2명일 때 복장이 사라짐 · Veyra 경찰 HUD 기록</title><link rel="stylesheet" href="../notes/notes.css"></head>
+<body><nav class="topbar"><div class="wrap"><a class="brand" href="../index.html">VEYRA<em>한국어 패치 · 경찰 HUD</em></a><div class="links"><a href="../index.html#compare">비교</a><a href="../index.html#changes">변경점</a><a href="../index.html#system">컴포넌트</a><a href="../notes.html" class="on">기록</a></div></div></nav><main class="doc"><div class="wrap doc-grid"><article><div class="crumbs"><a href="../notes.html">기록</a><span>›</span><a href="../notes.html#type=버그">버그</a></div><h1>용의자 2명일 때 복장이 사라짐</h1><p class="summary">엔진이 복장을 주인 없이 보내서 A·B 두 칸이 차면 세 번째로 밀려 사라짐. 직전 용의자에 붙이도록 수정</p><div class="props"><div class="prop"><span class="k">유형</span><span class="v"><span class="type" style="--t:#FF5F73"><i>✕</i>버그</span></span></div><div class="prop"><span class="k">상태</span><span class="v"><span class="status s-check">확인 대기</span></span></div><div class="prop"><span class="k">영역</span><span class="v">상황판</span></div><div class="prop"><span class="k">작성</span><span class="v">12/11</span></div><div class="prop"><span class="k">커밋</span><span class="v"><a class="commit" href="https://github.com/jeonlegend97/veyra-ko-patch-ui/commit/c0d0caf" title="저장소">c0d0caf</a> <a class="commit" href="https://github.com/jeonlegend97/Veyra-LocalizationPlus/commit/13d25e42" title="PR 브랜치">13d25e42</a></span></div></div><div class="content"><h2 id="h1">증상</h2>
+<p>용의자 2명일 때 게임 오른쪽 위 아이콘에는 복장이 있는데 상황판에는 복장이 나오지 않음.</p>
+<h2 id="h2">원인 (인게임 로그 12/11 01:34)</h2>
+<ol>
+<li>용의자 A "여성 · 20대 · 건장한 체형"</li>
+<li>2초 뒤 복장 "로고 비키니 · 청바지" — <code>subjectId: unattributed</code> (주인 미지정)</li>
+<li>3초 뒤 용의자 B "백인 남성 · 30대"</li>
+</ol>
+<p>A·B 두 칸이 차면 주인 없는 복장이 세 번째 칸이 되고, 상황판은 최대 2칸이라 버려짐.</p>
+<h2 id="h3">수정</h2>
+<p>주인 없는 복장은 직전 15초 안에 인상착의가 나온 용의자 아래에 붙인다. 그 용의자에게 복장이 이미 있으면 붙이지 않는다(표시 안 함).</p>
+<ul>
+<li>로그 데이터를 그대로 넣어 재생: 비키니·청바지가 용의자 A 아래에 나옴</li>
+<li>한국어 QML: c0d0caf · 업스트림 PR: 13d25e42</li>
+</ul>
+<h2 id="h4">남은 확인</h2>
+<ul>
+<li class="task"><span class="box"></span>인게임에서 실제로 맞는 용의자 아래에 붙는지 확인</li>
+<li>무전에서 B를 먼저 말하고 A의 복장을 나중에 말하면 B 아래에 붙을 수 있음. 그런 장면이 나오면 로그로 확인.</li>
+</ul></div><section class="related"><h3>연결된 기록</h3><div class="cards"><a class="card" href="info-exposure-proposal.html"><span class="type" style="--t:#8C74E0"><i>▤</i>문서</span><b>Veyra 경찰 HUD 정보 노출 체계 제안 (초안)</b><span class="status s-doing">진행 중</span></a><a class="card" href="task-ingame-check.html"><span class="type" style="--t:#5FD6BE"><i>☐</i>작업</span><b>인게임 확인: 복장 붙이기 · 지원 알림 · 글자 크기</b><span class="status s-todo">할 일</span></a><a class="card" href="dec-unowned-clothing.html"><span class="type" style="--t:#9B9BA1"><i>◆</i>결정</span><b>주인 없는 복장: 숨김 → 직전 용의자에 붙임</b><span class="status s-done">적용</span></a></div></section></article><aside class="toc"><b>목차</b><a href="#h1">증상</a><a href="#h2">원인 (인게임 로그 12/11 01:34)</a><a href="#h3">수정</a><a href="#h4">남은 확인</a></aside></div></main><footer><div class="wrap">원본 프로그램 <a href="https://github.com/liusihang/Veyra-LocalizationPlus">Veyra · liusihang</a> · 한국어 패치 송그릴 (<a href="https://github.com/sogngrylls/GTA6-Veyra-Korean-Patch">GitHub</a> · <a href="https://www.youtube.com/@SongGrylls">YouTube</a>) · HUD 디자인 <a href="https://github.com/jeonlegend97/veyra-ko-patch-ui">Jeonlegend97 (UI/UX Designer)</a><br>기록 원본: site-src/notes/</div></footer></body></html>

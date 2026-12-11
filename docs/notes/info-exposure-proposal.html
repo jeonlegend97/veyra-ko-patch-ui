@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Veyra 경찰 HUD 정보 노출 체계 제안 (초안) · Veyra 경찰 HUD 기록</title><link rel="stylesheet" href="../notes/notes.css"></head>
+<body><nav class="topbar"><div class="wrap"><a class="brand" href="../index.html">VEYRA<em>한국어 패치 · 경찰 HUD</em></a><div class="links"><a href="../index.html#compare">비교</a><a href="../index.html#changes">변경점</a><a href="../index.html#system">컴포넌트</a><a href="../notes.html" class="on">기록</a></div></div></nav><main class="doc"><div class="wrap doc-grid"><article><div class="crumbs"><a href="../notes.html">기록</a><span>›</span><a href="../notes.html#type=문서">문서</a></div><h1>Veyra 경찰 HUD 정보 노출 체계 제안 (초안)</h1><p class="summary">원래 HUD 위에 디자인을 덮는 방식의 한계와, 무전 내용에 맞춘 정보 노출 체계 설계 초안. 엔진에 요청할 데이터 포함</p><div class="props"><div class="prop"><span class="k">유형</span><span class="v"><span class="type" style="--t:#8C74E0"><i>▤</i>문서</span></span></div><div class="prop"><span class="k">상태</span><span class="v"><span class="status s-doing">진행 중</span></span></div><div class="prop"><span class="k">영역</span><span class="v">상황판 · 엔진</span></div><div class="prop"><span class="k">작성</span><span class="v">12/11</span></div></div><div class="content"><h2 id="h1">배경: 디자인을 덮는 방식의 한계</h2>
+<p>경찰 상황판 버그는 대부분 무전 정보를 화면에 어떤 규칙으로 보여 줄지가 정해져 있지 않아서 생겼다. 지금 HUD v1.1 v2는 Veyra 원래 HUD의 데이터 처리 규칙을 그대로 두고, 그 위에 레이아웃과 스타일만 새로 입힌 구조다. 그래서 원래 규칙이 예상하지 못한 상황이 나올 때마다 화면 쪽에서 예외를 하나씩 땜질하고 있다.</p>
+<p>12/10~12/11 인게임 테스트에서 잡은 버그:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>증상</th>
+<th>원인</th>
+<th>지금 처리</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>용의자 A/B가 뒤바뀌거나 이름 없이 옴</td>
+<td>엔진이 인상착의를 잘못된 용의자에 배정</td>
+<td>미해결 (엔진 쪽)</td>
+</tr>
+<tr>
+<td>2인일 때 복장이 사라짐</td>
+<td>엔진이 복장의 주인을 정하지 않음 + 원래 HUD의 최대 2칸 규칙</td>
+<td>직전 15초 안에 인상착의가 나온 용의자에 붙임</td>
+</tr>
+<tr>
+<td>1인인데 2칸으로 보임</td>
+<td>원래 HUD가 정보 조각을 사람 단위로 나눔</td>
+<td>이름 있는 용의자가 1명 이하면 1칸으로 합침</td>
+</tr>
+<tr>
+<td>2칸 높이 어긋남</td>
+<td>이름 없는 칸의 제목을 숨기는 원래 규칙 + 새 레이아웃</td>
+<td>이름 없는 칸에도 "용의자" 표시</td>
+</tr>
+<tr>
+<td>신원 문구 중복·순서 뒤섞임</td>
+<td>엔진이 같은 특징을 여러 형태로 보냄</td>
+<td>중복 제거, 성별·인종 → 나이 → 나머지 순</td>
+</tr>
+</tbody>
+</table></div>
+<p>이 다섯 가지 처리는 모두 화면에서 추측하는 규칙이다. 정보 체계를 먼저 정하고, 엔진이 그 체계에 맞는 데이터를 보내면 이런 추측이 필요 없어진다.</p>
+<p>근거 자료: 12/11 01:34 인게임 세션 로그(상황판 데이터 11회 기록), 인게임 캡처 6장, 녹화 영상 1건.</p>
+<h2 id="h2">정보 모델: 엔진이 보내는 것</h2>
+<p>엔진은 무전 한 줄을 들을 때마다 정보 조각을 하나씩 갱신해서 보낸다. 조각마다 받은 시각(<code>updatedAt</code>)이 붙고, 사람에 관한 조각에는 누구 것인지(<code>subjectId</code>)가 붙는다.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>정보</th>
+<th>필드</th>
+<th>누구 것인지</th>
+<th>12/11 로그 예시</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>경계 단계</td>
+<td><code>wantedStyle</code></td>
+<td>사건 전체</td>
+<td>출동 중</td>
+</tr>
+<tr>
+<td>시야</td>
+<td><code>visual</code></td>
+<td>사건 전체</td>
+<td>reported (신고로만 앎)</td>
+</tr>
+<tr>
+<td>용의자 수</td>
+<td><code>suspects</code></td>
+<td>사건 전체</td>
+<td>multiple, 2名嫌犯</td>
+</tr>
+<tr>
+<td>인상착의</td>
+<td><code>appearances[]</code></td>
+<td><code>subjectId</code> (suspect_a, suspect_b, unattributed …)</td>
+<td>A: 女性 · 健壮 · 20多岁</td>
+</tr>
+<tr>
+<td>복장</td>
+<td><code>clothing[]</code></td>
+<td><code>subjectId</code></td>
+<td>unattributed: 比基尼, 牛仔裤</td>
+</tr>
+<tr>
+<td>위치</td>
+<td><code>location</code></td>
+<td>사건 전체</td>
+<td>汤普森大街上的海滨银行 (incident_site)</td>
+</tr>
+<tr>
+<td>배치 지점</td>
+<td><code>deploymentLocation</code></td>
+<td>경찰</td>
+<td>없음</td>
+</tr>
+<tr>
+<td>이동 수단</td>
+<td><code>mobility</code></td>
+<td>사건 전체</td>
+<td>轿跑车</td>
+</tr>
+<tr>
+<td>위협</td>
+<td><code>threat</code></td>
+<td>사건 전체</td>
+<td>무장 용의자</td>
+</tr>
+</tbody>
+</table></div>
+<p>같은 세션에서 정보가 들어온 순서:</p>
+<ol>
+<li>위치 (신고 접수)</li>
+<li>16초 뒤: 용의자 2명</li>
+<li>5초 뒤: 용의자 A 인상착의</li>
+<li>2초 뒤: 복장, 주인 미지정</li>
+<li>3초 뒤: 용의자 B 인상착의</li>
+<li>9초 뒤: 시야 reported</li>
+<li>약 80초 뒤: 이동 수단</li>
+</ol>
+<p>복장에는 <code>subjectId: unattributed</code>만 있고 "얼마나 확실한지"를 알려 주는 값이 없다. 화면은 순서만 보고 주인을 추측해야 한다.</p>
+<h2 id="h3">노출 규칙: 정해야 할 네 가지</h2>
+<p>정보 체계는 아래 네 가지 질문에 대한 답으로 정해진다. 각 질문마다 선택지를 두었고, 지금 HUD가 쓰는 방식은 "현재"로 표시했다. 어느 쪽으로 갈지는 디자이너가 결정한다.</p>
+<h3>1. 무엇을 먼저 보여 줄까 (우선순위)</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>선택지</th>
+<th>내용</th>
+<th>장단점</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A. 고정 순서 (현재)</td>
+<td>이동 수단 → 위치 → 용의자 수 → 사람 → 지원</td>
+<td>위치가 늘 같아 익숙함 · 새 정보가 어디 붙었는지 안 보임</td>
+</tr>
+<tr>
+<td>B. 최신 정보 강조</td>
+<td>순서는 고정, 방금 들어온 줄만 몇 초 강조</td>
+<td>무전과 화면 연결이 쉬움 · 강조 규칙이 하나 늘어남</td>
+</tr>
+<tr>
+<td>C. 단계별 순서</td>
+<td>신고 접수 때는 위치·인상착의, 추격 때는 이동 수단·시야를 위로</td>
+<td>지금 필요한 정보가 위로 · 줄 위치가 바뀌어 헷갈릴 수 있음</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2. 오래된 정보는 어떻게 할까 (수명)</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>선택지</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A. 흐리게만 (현재)</td>
+<td>경과 시간에 따라 글자를 흐리게, 계속 유지</td>
+</tr>
+<tr>
+<td>B. 일정 시간 뒤 숨김</td>
+<td>예: 3분 지나면 숨기고, 새 무전이 오면 다시 표시</td>
+</tr>
+<tr>
+<td>C. 새 정보가 덮어쓰기</td>
+<td>같은 종류의 새 정보가 오면 이전 것은 바로 교체</td>
+</tr>
+</tbody>
+</table></div>
+<h3>3. 주인이 불확실한 정보는 어떻게 할까</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>선택지</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A. 숨김 (12/10 B안)</td>
+<td>주인이 정해진 정보만 표시</td>
+</tr>
+<tr>
+<td>B. 직전 용의자에 붙임 (현재, 12/11)</td>
+<td>15초 안에 인상착의가 나온 용의자 아래에 표시</td>
+</tr>
+<tr>
+<td>C. 붙이되 표시</td>
+<td>직전 용의자 아래에 두고 "추정" 표시(흐린 글자나 작은 태그)</td>
+</tr>
+<tr>
+<td>D. 별도 줄</td>
+<td>사람 칸 아래에 "복장" 줄을 따로 두고 주인 없이 표시</td>
+</tr>
+</tbody>
+</table></div>
+<h3>4. 칸이 모자라면 무엇을 뺄까</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>선택지</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A. 2칸 고정, 넘치면 버림 (현재)</td>
+<td>3번째 사람부터 안 보임</td>
+</tr>
+<tr>
+<td>B. 2칸 + "외 n명"</td>
+<td>넘친 사람 수만 표시</td>
+</tr>
+<tr>
+<td>C. 가장 최근 2명</td>
+<td>오래된 사람이 밀려남</td>
+</tr>
+</tbody>
+</table></div>
+<p>아직 정하지 않은 것: 용의자가 3명 이상일 때 실제로 무전이 어떻게 나오는지 로그가 없다.</p>
+<h2 id="h4">단계별 화면 상태</h2>
+<p>단계는 지금 상황판 배지(신고 접수, 출동 중, 추격, 시야 상실, 지역 경계)를 기준으로 했다. 단계마다 어떤 정보를 위로 올리고 무엇을 접을지는 노출 규칙 1번과 같이 정한다.</p>
+<figure class="figure"><svg class="diagram" viewBox="0 0 760 300" role="img" aria-label="12/11 로그는 신고 접수와 출동 중 단계만 담고 있다">
+<defs><marker id="stage-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--edge)"/></marker></defs>
+<text x="30" y="34" font-size="15" font-weight="700" fill="var(--ink)">12/11 로그는 신고 접수와 출동 중 단계만 담고 있다</text>
+<g fill="none" stroke="var(--edge)" stroke-width="1.25"><path d="M230.0 110H280.0" marker-end="url(#stage-arrow)"/><path d="M480.0 110H530.0" marker-end="url(#stage-arrow)"/><path d="M600 146.0V204.0" marker-end="url(#stage-arrow)"/><path d="M660 204.0V146.0" marker-end="url(#stage-arrow)"/><path d="M530.0 240H480.0" marker-end="url(#stage-arrow)"/></g>
+<rect x="30.0" y="74.0" width="200" height="72" rx="8" fill="none" stroke="var(--edge)" stroke-width="1.25"/>
+<text x="44.0" y="100.0" font-size="13" font-weight="700" fill="var(--ink)">신고 접수</text>
+<text x="44.0" y="120.0" font-size="11.5" fill="var(--ink-2)">들어온 정보: 위치</text>
+<rect x="280.0" y="74.0" width="200" height="72" rx="8" fill="rgba(255,61,139,.10)" stroke="var(--acc-1)" stroke-width="2"/>
+<text x="294.0" y="100.0" font-size="13" font-weight="700" fill="var(--ink)">출동 중</text>
+<text x="294.0" y="120.0" font-size="11.5" fill="var(--ink-2)">용의자 수, 인상착의, 복장,</text>
+<text x="294.0" y="136.0" font-size="11.5" fill="var(--ink-2)">시야(신고), 이동 수단</text>
+<rect x="530.0" y="74.0" width="200" height="72" rx="8" fill="none" stroke="var(--edge)" stroke-width="1.25"/>
+<text x="544.0" y="100.0" font-size="13" font-weight="700" fill="var(--ink)">추격</text>
+<text x="544.0" y="120.0" font-size="11.5" fill="var(--mute)">로그 없음 (수집 필요)</text>
+<rect x="530.0" y="204.0" width="200" height="72" rx="8" fill="none" stroke="var(--edge)" stroke-width="1.25"/>
+<text x="544.0" y="230.0" font-size="13" font-weight="700" fill="var(--ink)">시야 상실</text>
+<text x="544.0" y="250.0" font-size="11.5" fill="var(--mute)">로그 없음 (수집 필요)</text>
+<rect x="280.0" y="204.0" width="200" height="72" rx="8" fill="none" stroke="var(--edge)" stroke-width="1.25"/>
+<text x="294.0" y="230.0" font-size="13" font-weight="700" fill="var(--ink)">지역 경계</text>
+<text x="294.0" y="250.0" font-size="11.5" fill="var(--mute)">로그 없음 (수집 필요)</text>
+<text x="592" y="179.0" text-anchor="end" font-size="11.5" fill="var(--mute)">놓침</text>
+<text x="668" y="179.0" font-size="11.5" fill="var(--mute)">재발견</text>
+</svg><figcaption>경계 단계 5개 · 12/11 로그에 들어온 정보</figcaption></figure>
+<p>12/11 세션은 출동 중 단계에서 대부분의 정보가 들어왔다. 추격, 시야 상실, 지역 경계 단계의 무전 순서는 로그를 더 모아서 채운다.</p>
+<h2 id="h5">엔진에 요청할 것</h2>
+<p>화면 쪽 추측 규칙을 없애려면 엔진이 세 가지를 더 보내 주면 된다. Veyra 개발자(liusihang)에게 이슈로 제안할 내용이다.</p>
+<ol>
+<li><strong>복장·인상착의의 주인과 확실도.</strong> 지금 복장은 <code>subjectId: unattributed</code>만 온다. "직전 무전의 용의자일 가능성이 높음" 같은 후보 주인과 확실도(<code>certainty</code>)를 함께 보내 주면, 화면은 추측 없이 "확정"과 "추정"을 나눠 보여 줄 수 있다.</li>
+<li><strong>어느 무전에서 나온 정보인지.</strong> 조각마다 <code>reportId</code>는 있지만, 같은 무전 한 줄에서 나온 조각끼리 묶을 방법이 없다. 같은 무전에서 나온 인상착의와 복장을 같은 묶음으로 표시해 주면 주인 배정이 정확해진다.</li>
+<li><strong>용의자 배정 변경 알림.</strong> A/B가 나중에 바뀌거나 합쳐질 때(같은 사람으로 판명 등) 그 사실을 알려 주면, 화면이 이전 배정을 지우고 다시 그릴 수 있다. 지금은 피해자 인상착의가 용의자 A로 들어가는 사례가 있다.</li>
+</ol>
+<p>세 가지 모두 엔진 쪽 판단이 필요해서, 지원 여부와 형식은 개발자와 논의해서 정한다.</p>
+<h2 id="h6">다음 단계</h2>
+<p>지금은 로그 1세션뿐이라, 제안 전에 실제 사례를 더 모은다.</p>
+<ul>
+<li class="task"><span class="box"></span>인게임 추격 세션 로그 더 모으기: 용의자 1명 / 2명 / 3명 이상, 신고 접수부터 놓침까지 (로컬 기록 기능 사용)</li>
+<li class="task"><span class="box"></span>로그에서 무전 순서 패턴 정리: 복장이 인상착의 뒤에 오는 비율, A/B 배정이 틀린 사례</li>
+<li class="task"><span class="box"></span>노출 규칙 네 가지 결정 (디자이너)</li>
+<li class="task"><span class="box"></span>단계별 화면 상태를 HTML 디자인 시스템에 그리기</li>
+<li class="task"><span class="box"></span>영어 제안서로 정리해 Veyra-LocalizationPlus에 이슈로 올리고, PR #4에 링크</li>
+</ul>
+<p>PR #4(디자인 적용 + 버그 수정)는 이 제안과 별개로 먼저 머지를 목표로 한다.</p></div><section class="related"><h3>연결된 기록</h3><div class="cards"><a class="card" href="two-suspect-clothing.html"><span class="type" style="--t:#FF5F73"><i>✕</i>버그</span><b>용의자 2명일 때 복장이 사라짐</b><span class="status s-check">확인 대기</span></a><a class="card" href="suspect-ab-attribution.html"><span class="type" style="--t:#FF5F73"><i>✕</i>버그</span><b>용의자 A/B 배정이 섞임 (엔진)</b><span class="status s-wait">보류</span></a><a class="card" href="task-collect-logs.html"><span class="type" style="--t:#5FD6BE"><i>☐</i>작업</span><b>추격 세션 로그 모으기</b><span class="status s-doing">진행 중</span></a><a class="card" href="task-proposal-issue.html"><span class="type" style="--t:#5FD6BE"><i>☐</i>작업</span><b>정보 노출 체계 제안을 영어 이슈로</b><span class="status s-todo">할 일</span></a><a class="card" href="handoff-upstream.html"><span class="type" style="--t:#8C74E0"><i>▤</i>문서</span><b>핸드오프: Veyra 개발자 (liusihang · PR #4)</b><span class="status s-doing">진행 중</span></a><a class="card" href="info-exposure.html"><span class="type" style="--t:#6FA8FF"><i>↑</i>개선</span><b>정보 노출 체계 설계</b><span class="status s-doing">진행 중</span></a></div></section></article><aside class="toc"><b>목차</b><a href="#h1">배경: 디자인을 덮는 방식의 한계</a><a href="#h2">정보 모델: 엔진이 보내는 것</a><a href="#h3">노출 규칙: 정해야 할 네 가지</a><a href="#h4">단계별 화면 상태</a><a href="#h5">엔진에 요청할 것</a><a href="#h6">다음 단계</a></aside></div></main><footer><div class="wrap">원본 프로그램 <a href="https://github.com/liusihang/Veyra-LocalizationPlus">Veyra · liusihang</a> · 한국어 패치 송그릴 (<a href="https://github.com/sogngrylls/GTA6-Veyra-Korean-Patch">GitHub</a> · <a href="https://www.youtube.com/@SongGrylls">YouTube</a>) · HUD 디자인 <a href="https://github.com/jeonlegend97/veyra-ko-patch-ui">Jeonlegend97 (UI/UX Designer)</a><br>기록 원본: site-src/notes/</div></footer></body></html>

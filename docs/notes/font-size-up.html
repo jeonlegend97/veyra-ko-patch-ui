@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>글자 크기 키움 · 상황판 폭 350 · Veyra 경찰 HUD 기록</title><link rel="stylesheet" href="../notes/notes.css"></head>
+<body><nav class="topbar"><div class="wrap"><a class="brand" href="../index.html">VEYRA<em>한국어 패치 · 경찰 HUD</em></a><div class="links"><a href="../index.html#compare">비교</a><a href="../index.html#changes">변경점</a><a href="../index.html#system">컴포넌트</a><a href="../notes.html" class="on">기록</a></div></div></nav><main class="doc"><div class="wrap doc-grid"><article><div class="crumbs"><a href="../notes.html">기록</a><span>›</span><a href="../notes.html#type=개선">개선</a></div><h1>글자 크기 키움 · 상황판 폭 350</h1><p class="summary">인게임에서 글자가 작다는 의견. 제목 16 · 무전 15 · 본문 14 · 라벨 13, 폭 300에서는 2인일 때 신원이 잘려 350으로</p><div class="props"><div class="prop"><span class="k">유형</span><span class="v"><span class="type" style="--t:#6FA8FF"><i>↑</i>개선</span></span></div><div class="prop"><span class="k">상태</span><span class="v"><span class="status s-check">확인 대기</span></span></div><div class="prop"><span class="k">영역</span><span class="v">상황판 · 무전</span></div><div class="prop"><span class="k">작성</span><span class="v">12/11</span></div><div class="prop"><span class="k">커밋</span><span class="v"><a class="commit" href="https://github.com/jeonlegend97/veyra-ko-patch-ui/commit/b3890f1" title="저장소">b3890f1</a></span></div></div><div class="content"><div class="table"><table>
+<thead>
+<tr>
+<th>항목</th>
+<th>이전</th>
+<th>지금</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>상황판 제목</td>
+<td>13 Bold</td>
+<td>16 Bold</td>
+</tr>
+<tr>
+<td>무전 화자 · 대사</td>
+<td>13</td>
+<td>15</td>
+</tr>
+<tr>
+<td>본문 (값 · 인상착의 · 복장 · 지원 칩)</td>
+<td>12</td>
+<td>14</td>
+</tr>
+<tr>
+<td>라벨 · 경과 시간 · 상태 태그 · 무전 원문</td>
+<td>11</td>
+<td>13</td>
+</tr>
+<tr>
+<td>상황판 · 무전 최대 폭</td>
+<td>300</td>
+<td>350 (미니맵보다 50 넓음)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>v1.0 원본은 제목 17 · 무전 16 · 본문 14 · 라벨 12, 폭 300 (용의자를 한 칸으로만 표시)</li>
+<li>테스트 폭 계약(motion · position)도 300 → 350</li>
+<li>한국어만 적용, PR에는 넣지 않음 (b3890f1)</li>
+<li>
+<p>Figma 글자 크기는 SUIT 서체 문제로 반영 못 함 (Figma는 이후 보관용으로 전환)</p>
+</li>
+<li>
+<p>[ ] 인게임에서 크기 확인</p>
+</li>
+</ul></div><section class="related"><h3>연결된 기록</h3><div class="cards"><a class="card" href="task-ingame-check.html"><span class="type" style="--t:#5FD6BE"><i>☐</i>작업</span><b>인게임 확인: 복장 붙이기 · 지원 알림 · 글자 크기</b><span class="status s-todo">할 일</span></a><a class="card" href="handoff-v1-1-v2.html"><span class="type" style="--t:#8C74E0"><i>▤</i>문서</span><b>한글패치 UI 교체 사양 (핸드오프 v1.1 v2)</b><span class="status s-partial">일부 대체됨</span></a><a class="card" href="task-font-scale.html"><span class="type" style="--t:#5FD6BE"><i>☐</i>작업</span><b>사용자 글자 배율이 상황판에도 적용되는지 확인</b><span class="status s-todo">할 일</span></a></div></section></article></div></main><footer><div class="wrap">원본 프로그램 <a href="https://github.com/liusihang/Veyra-LocalizationPlus">Veyra · liusihang</a> · 한국어 패치 송그릴 (<a href="https://github.com/sogngrylls/GTA6-Veyra-Korean-Patch">GitHub</a> · <a href="https://www.youtube.com/@SongGrylls">YouTube</a>) · HUD 디자인 <a href="https://github.com/jeonlegend97/veyra-ko-patch-ui">Jeonlegend97 (UI/UX Designer)</a><br>기록 원본: site-src/notes/</div></footer></body></html>
