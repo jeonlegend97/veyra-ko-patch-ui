@@ -168,16 +168,17 @@ let status='',type='';
 function render(){
  document.querySelectorAll('.statuses button').forEach(b=>{const on=b.dataset.status===status;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
  document.querySelectorAll('.types button').forEach(b=>{const on=b.dataset.type===type;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
- // counts follow the other filter
- document.querySelectorAll('.statuses button').forEach(b=>{b.querySelector('span').textContent=N.filter(n=>(!type||n.type===type)&&(!b.dataset.status||n.column===b.dataset.status)).length});
- document.querySelectorAll('.types button').forEach(b=>{b.querySelector('span').textContent=N.filter(n=>(!status||n.column===status)&&(!b.dataset.type||n.type===b.dataset.type)).length});
+ // type is the parent: its counts are fixed totals. status is the child:
+ // its counts follow the chosen type, and statuses with no entries are hidden.
+ document.querySelectorAll('.types button').forEach(b=>{b.querySelector('span').textContent=N.filter(n=>!b.dataset.type||n.type===b.dataset.type).length});
+ document.querySelectorAll('.statuses button').forEach(b=>{const c=N.filter(n=>(!type||n.type===type)&&(!b.dataset.status||n.column===b.dataset.status)).length;b.querySelector('span').textContent=c;b.hidden=!!b.dataset.status&&!c});
  const list=N.filter(n=>(!status||n.column===status)&&(!type||n.type===type)).sort((a,b)=>(b.updated+b.date).localeCompare(a.updated+a.date));
  document.getElementById('out').innerHTML=list.map(n=>`<a class="dcard" href="notes/${n.slug}.html"><div class="row">${tag(n.type)}${pill(n)}</div><b>${esc(n.title)}</b><p>${esc(n.summary)}</p><div class="row"><small class="area">${esc(n.area)}</small>${prog(n)}<small>${sd(n.updated)}</small></div></a>`).join('')||'<p class="empty">없음</p>';
  const h=new URLSearchParams();if(type)h.set('type',type);if(status)h.set('status',status);history.replaceState(null,'',h.toString()?'#'+h.toString():location.pathname);
 }
 document.querySelector('.statuses').addEventListener('click',e=>{const b=e.target.closest('button');if(b){status=b.dataset.status;render();}});
-document.querySelector('.types').addEventListener('click',e=>{const b=e.target.closest('button');if(b){type=b.dataset.type;render();}});
-{const h=new URLSearchParams(location.hash.slice(1));status=h.get('status')||'';type=h.get('type')||'';}
+document.querySelector('.types').addEventListener('click',e=>{const b=e.target.closest('button');if(b){type=b.dataset.type;status='';render();}});
+{const h=new URLSearchParams(location.hash.slice(1));status=h.get('status')||'';type=h.get('type')||'';if(status&&!N.some(n=>(!type||n.type===type)&&n.column===status))status='';}
 render();
 </script>'''
     js = (js.replace('__DATA__', json.dumps(data, ensure_ascii=False)).replace('__ICON__', json.dumps(TYPE_ICON, ensure_ascii=False))
