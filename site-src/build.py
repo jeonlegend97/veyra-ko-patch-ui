@@ -180,7 +180,8 @@ function compactStatus(scene,air){
    const body=wear.map(w=>`<div class="c-row"><span class="c-ico-gap"></span><span class="c-val">${esc(w)}</span></div>`).join('');
    return head||idLine||body?`<div class="c-person">${head}${idLine}${body}</div>`:''}).join('')}</div>`);
  const units=[];const phase=$('airPhase').value;
- if(scene.air&&air) units.push([STAGE[phase],air[1],phase==='unavailable']);
+ // The air event is the newest one: it is still in the notice below the card (compactNotice),
+ // so, as in QML, it is not in the support row yet. It moves there when the notice bar drains.
  if(scene.ground) units.push(['stage-on-scene',$('scene').value==='reference'||$('scene').value==='long'?'전술 병력 현장 도착':'경찰 병력 현장 도착',false]);
  if(scene.roadblock) units.push(['stage-on-scene','도로 차단 완료',false]);
  const cols=Math.min(2,units.length);
