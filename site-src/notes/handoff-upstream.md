@@ -4,8 +4,9 @@ type: 문서
 status: 진행 중
 area: PR
 date: 2026-12-11
+updated: 2026-12-14
 summary: PR #4 상태, 올린 커밋, 남길 코멘트, 다음 제안
-related: task-pr-comments, localisable-labels, info-exposure-proposal
+related: upstream-merge-feedback, task-pr-comments, localisable-labels, info-exposure-proposal
 commits: 13d25e42
 ---
 
@@ -13,7 +14,8 @@ commits: 13d25e42
 
 - https://github.com/liusihang/Veyra-LocalizationPlus/pull/4
 - 브랜치: jeonlegend97:hud-v1.1v2-design
-- 상태: 충돌 없음, 원 개발자 승인 대기 (외부 기여자 워크플로 승인 필요)
+- 상태: 12/11 원작자가 i18UI 개발 브랜치에 병합 (07f0570). PR 화면은 Open, 원작 정식 릴리스 전
+- 12/14 원작자 댓글과 우리 답장 → [원작자 병합과 피드백](upstream-merge-feedback.html)
 
 ## 올린 커밋
 
